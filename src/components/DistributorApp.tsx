@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useChannel } from '../context/ChannelContext';
 import { HALIMA_IMAGES, HALIMA_PRODUCTS, TRADE_SCHEMES } from '../data/halimaData';
+import { TRANSLATIONS } from '../data/translations';
 import {
   CompanyPurchaseOrder,
   DealerOrder,
@@ -54,6 +55,7 @@ export function DistributorApp({
   onOpenNotifications: () => void;
 }) {
   const {
+    language,
     distributors,
     dealers,
     dealerOrders,
@@ -65,6 +67,8 @@ export function DistributorApp({
     placeDirectCompanyOrder,
     inviteDealer,
   } = useChannel();
+
+  const t = TRANSLATIONS[language];
 
   const current =
     distributors.find((d) => d.distributorId === activeDistributorId) || distributors[0];
@@ -272,14 +276,14 @@ export function DistributorApp({
 
   const subFlowTitle =
     view === 'dealer_orders'
-      ? 'Incoming Dealer Orders Selection'
+      ? t.dealerOrdersScreenTitle
       : view === 'order_merge'
-      ? 'Final Merged Order Review'
+      ? t.finalMergeScreenTitle
       : view === 'quick_order'
-      ? 'Quick Order'
+      ? t.quickOrder
       : view === 'quick_reorder'
-      ? 'Quick Reorder'
-      : 'Offers & Schemes';
+      ? t.quickReorder
+      : t.offersSchemes;
 
   const activeBottomTab: 'home' | 'orders' | 'dealers' | 'reports' | 'more' =
     view === 'home'
@@ -331,14 +335,12 @@ export function DistributorApp({
               <div className="flex items-end justify-between gap-3">
                 <div className="space-y-1 min-w-0">
                   <h1 className="font-display text-lg font-semibold text-[#202124] leading-snug">
-                    Hello, {current.businessName}
+                    {t.hello}, {current.businessName}
                   </h1>
                   <p className="text-sm text-[#6B7280]">
-                    Distributor · {current.city}
+                    {t.distributorLabel} · {current.city}
                   </p>
-                  <p className="text-[13px] text-[#6B7280]">
-                    Illustrative business data · December 2026
-                  </p>
+                  <p className="text-[13px] text-[#6B7280]">{t.illustrativeNote}</p>
                 </div>
 
                 <select
@@ -347,10 +349,10 @@ export function DistributorApp({
                   aria-label="Reporting period"
                   className="min-h-[44px] px-3 rounded-lg bg-[#F7E8ED] text-[13px] font-medium text-[#87102A] focus:outline-none shrink-0 cursor-pointer"
                 >
-                  <option value="This month">This month</option>
-                  <option value="Last month">Last month</option>
-                  <option value="This quarter">This quarter</option>
-                  <option value="All time">All time</option>
+                  <option value="This month">{t.periodThisMonth}</option>
+                  <option value="Last month">{t.periodLastMonth}</option>
+                  <option value="This quarter">{t.periodThisQuarter}</option>
+                  <option value="All time">{t.periodAllTime}</option>
                 </select>
               </div>
             </div>
@@ -366,16 +368,16 @@ export function DistributorApp({
               <div className="absolute inset-0 bg-gradient-to-r from-[#F1ECE5] via-[#F1ECE5]/95 via-60% to-[#F1ECE5]/15" />
               <div className="relative z-10 p-5 space-y-3">
                 <p className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#7B1430]">
-                  SEASONAL CAMPAIGN
+                  {t.seasonalCampaign}
                 </p>
                 <div className="max-w-[220px] space-y-1.5">
                   <h2 className="font-display text-xl font-semibold text-[#342825] leading-[1.35]">
-                    New Winter Collection.
+                    {t.winterTitle}
                   </h2>
                   <p className="text-sm text-[#342825] leading-snug">
-                    Everyday power.
+                    {t.winterLine1}
                     <br />
-                    Exceptional reliability.
+                    {t.winterLine2}
                   </p>
                 </div>
                 <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
@@ -384,7 +386,7 @@ export function DistributorApp({
                     onClick={() => setView('quick_order')}
                     className="min-h-[44px] px-4 rounded-xl bg-[#87102A] hover:bg-[#73091F] text-white text-sm font-medium transition-colors whitespace-nowrap"
                   >
-                    Explore collection
+                    {t.exploreCollection}
                   </button>
                   <span className="px-3 py-1 rounded-full bg-white/95 text-[11px] text-[#5F5B59] whitespace-nowrap">
                     10 Dec 2026 – 31 Jan 2027
@@ -404,7 +406,7 @@ export function DistributorApp({
                   <Layers className="w-5 h-5" />
                 </div>
                 <span className="text-[13px] font-medium text-[#202124] leading-tight">
-                  Quick Order
+                  {t.quickOrder}
                 </span>
               </button>
 
@@ -417,7 +419,7 @@ export function DistributorApp({
                   <RotateCcw className="w-5 h-5" />
                 </div>
                 <span className="text-[13px] font-medium text-[#202124] leading-tight">
-                  Quick reorder
+                  {t.quickReorder}
                 </span>
               </button>
 
@@ -430,14 +432,16 @@ export function DistributorApp({
                   <Gift className="w-5 h-5" />
                 </div>
                 <span className="text-[13px] font-medium text-[#202124] leading-tight">
-                  Offers &amp; schemes
+                  {t.offersSchemes}
                 </span>
               </button>
             </div>
 
             {/* Quick Actions (Figma 18:40) */}
             <div className="space-y-3 pt-1">
-              <h3 className="font-display text-lg font-semibold text-[#202124]">Quick actions</h3>
+              <h3 className="font-display text-lg font-semibold text-[#202124]">
+                {t.quickActions}
+              </h3>
               <div className="grid grid-cols-3 gap-2.5">
                 <button
                   type="button"
@@ -448,7 +452,7 @@ export function DistributorApp({
                     <ShoppingCart className="w-5 h-5" />
                   </div>
                   <span className="text-[13px] font-medium text-[#202124] leading-tight">
-                    Order Placed
+                    {t.orderPlaced}
                   </span>
                 </button>
 
@@ -469,7 +473,7 @@ export function DistributorApp({
                     <Package className="w-5 h-5" />
                   </div>
                   <span className="text-[13px] font-medium text-[#202124] leading-tight">
-                    Dealer Orders
+                    {t.dealerOrders}
                   </span>
                 </button>
 
@@ -485,7 +489,7 @@ export function DistributorApp({
                     <UserPlus className="w-5 h-5" />
                   </div>
                   <span className="text-[13px] font-medium text-[#202124] leading-tight">
-                    Invite Dealers
+                    {t.inviteDealers}
                   </span>
                 </button>
               </div>
@@ -501,11 +505,9 @@ export function DistributorApp({
             <div className="rounded-2xl bg-white border border-[#E5E7EB] p-5 space-y-4">
               <div>
                 <h1 className="font-display text-xl font-semibold text-[#202124]">
-                  New Dealer Orders
+                  {t.newDealerOrders}
                 </h1>
-                <p className="text-sm text-[#6B7280] mt-2 leading-snug">
-                  Eligible mapped-retailer orders · contact details remain masked · prototype sample data.
-                </p>
+                <p className="text-sm text-[#6B7280] mt-2 leading-snug">{t.maskedPrivacyNote}</p>
               </div>
 
               {/* Daily / Weekly Tabs (Figma 18:64-18:67) */}
@@ -527,7 +529,7 @@ export function DistributorApp({
                             : 'bg-[#F8F8F9] text-[#6B7280] hover:text-[#202124]'
                         }`}
                       >
-                        {tabKey} ({count})
+                        {tabKey === 'Daily' ? t.daily : t.weekly} ({count})
                       </button>
                     );
                   })}
@@ -538,7 +540,8 @@ export function DistributorApp({
                     onClick={() => setFrequencyFilter('All')}
                     className="text-xs font-medium text-[#87102A] hover:underline"
                   >
-                    Showing {frequencyFilter} · Show all ({pendingDealerOrders.length})
+                    {t.showing} {frequencyFilter === 'Daily' ? t.daily : t.weekly} · {t.showAll} (
+                    {pendingDealerOrders.length})
                   </button>
                 )}
               </div>
@@ -548,7 +551,7 @@ export function DistributorApp({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-[#202124] mb-1.5">
-                      Start Date (From)
+                      {t.startDateFrom}
                     </label>
                     <input
                       type="date"
@@ -559,7 +562,7 @@ export function DistributorApp({
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-[#202124] mb-1.5">
-                      End Date (To)
+                      {t.endDateTo}
                     </label>
                     <input
                       type="date"
@@ -571,7 +574,7 @@ export function DistributorApp({
                 </div>
 
                 <p className="text-[13px] text-[#6B7280]">
-                  Sample orders: {sampleRangeText}.
+                  {t.sampleOrders}: {sampleRangeText}.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -583,7 +586,7 @@ export function DistributorApp({
                     }}
                     className="min-h-[46px] px-5 rounded-xl bg-[#87102A] hover:bg-[#73091F] text-white text-sm font-medium transition-colors"
                   >
-                    Apply Filter
+                    {t.applyFilter}
                   </button>
                   <button
                     type="button"
@@ -596,7 +599,7 @@ export function DistributorApp({
                     }}
                     className="min-h-[46px] px-5 rounded-xl bg-white border border-[#E5E7EB] text-[#87102A] text-sm font-medium hover:bg-[#F7E8ED]/40 transition-colors"
                   >
-                    Reset Dates
+                    {t.resetDates}
                   </button>
                 </div>
               </div>
@@ -605,7 +608,7 @@ export function DistributorApp({
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#202124]">
-                    Eligible Orders ({filteredDealerOrders.length})
+                    {t.eligibleOrders} ({filteredDealerOrders.length})
                   </span>
                   {filteredDealerOrders.length > 0 && (
                     <button
@@ -614,20 +617,15 @@ export function DistributorApp({
                       className="text-xs font-semibold text-[#87102A] hover:underline"
                     >
                       {filteredDealerOrders.every((o) => selectedOrderIds.includes(o.id))
-                        ? 'Deselect All'
-                        : 'Select All'}
+                        ? t.deselectAll
+                        : t.selectAll}
                     </button>
                   )}
                 </div>
 
                 {filteredDealerOrders.length === 0 ? (
                   <div className="p-5 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB] text-center space-y-1.5">
-                    <p className="text-xs font-semibold text-[#202124]">
-                      No pending orders in this filter.
-                    </p>
-                    <p className="text-[11px] text-[#6B7280]">
-                      Tap Reset Dates or switch to the Dealer role to submit a new order.
-                    </p>
+                    <p className="text-xs font-semibold text-[#202124]">{t.noPendingOrders}</p>
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -685,7 +683,7 @@ export function DistributorApp({
                     }}
                     className="w-full min-h-[46px] px-5 rounded-xl bg-[#87102A] hover:bg-[#73091F] disabled:bg-[#9CA3AF] text-white text-sm font-medium transition-colors"
                   >
-                    Merge &amp; Review ({selectedOrdersForMerge.length})
+                    {t.mergeAndReview} ({selectedOrdersForMerge.length})
                   </button>
                 )}
               </div>
@@ -712,15 +710,13 @@ export function DistributorApp({
                   <CheckCircle2 className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold text-[#15803D]">
-                    Merged Order Sent to Halima Brands
-                  </p>
+                  <p className="text-xs font-semibold text-[#15803D]">{t.mergedOrderSent}</p>
                   <h2 className="font-display text-xl font-bold text-[#202124]">
                     {confirmedPO.poNumber}
                   </h2>
                   <p className="text-xs text-[#6B7280]">
-                    {confirmedPO.dealerBreakdown.length} dealer order(s) · {confirmedPO.totalQty}{' '}
-                    pcs · {formatBDT(confirmedPO.totalValueBDT)}
+                    {confirmedPO.dealerBreakdown.length} · {confirmedPO.totalQty} {t.pcs} ·{' '}
+                    {formatBDT(confirmedPO.totalValueBDT)}
                   </p>
                 </div>
                 <div className="flex flex-col gap-2.5 pt-2">
@@ -732,7 +728,7 @@ export function DistributorApp({
                     }}
                     className="w-full min-h-[46px] rounded-xl bg-[#87102A] hover:bg-[#73091F] text-white text-xs font-semibold"
                   >
-                    View in Order Placed
+                    {t.viewInOrderPlaced}
                   </button>
                   <button
                     type="button"
@@ -742,7 +738,7 @@ export function DistributorApp({
                     }}
                     className="w-full min-h-[46px] rounded-xl border border-[#E5E7EB] bg-white text-[#87102A] text-xs font-semibold"
                   >
-                    Back to Home
+                    {t.backToHome}
                   </button>
                 </div>
               </div>
@@ -750,35 +746,33 @@ export function DistributorApp({
               <>
                 <div>
                   <h1 className="font-display text-xl font-semibold text-[#202124]">
-                    Final Merged Order Review
+                    {t.finalMergeScreenTitle}
                   </h1>
-                  <p className="text-sm text-[#6B7280] mt-2 leading-snug">
-                    Eligible mapped-retailer orders · contact details remain masked · prototype sample data.
-                  </p>
+                  <p className="text-sm text-[#6B7280] mt-2 leading-snug">{t.maskedPrivacyNote}</p>
                 </div>
 
                 {/* 4 Summary Rows (Figma 18:99-18:109) */}
                 <div className="divide-y divide-[#E5E7EB] border-b border-[#E5E7EB]">
                   <div className="py-3.5 flex items-center justify-between gap-3">
-                    <span className="text-sm text-[#6B7280]">Total Dealer Orders Included</span>
+                    <span className="text-sm text-[#6B7280]">{t.totalDealerOrdersIncluded}</span>
                     <span className="text-base font-medium text-[#202124] tabular-nums">
                       {selectedOrdersForMerge.length}
                     </span>
                   </div>
                   <div className="py-3.5 flex items-center justify-between gap-3">
-                    <span className="text-sm text-[#6B7280]">Total products / items</span>
+                    <span className="text-sm text-[#6B7280]">{t.totalProductsItems}</span>
                     <span className="text-base font-medium text-[#202124] tabular-nums">
                       {mergeSummary.consolidatedItems.length}
                     </span>
                   </div>
                   <div className="py-3.5 flex items-center justify-between gap-3">
-                    <span className="text-sm text-[#6B7280]">Total quantity</span>
+                    <span className="text-sm text-[#6B7280]">{t.totalQuantity}</span>
                     <span className="text-base font-medium text-[#202124] tabular-nums">
-                      {mergeSummary.totalQty} pcs
+                      {mergeSummary.totalQty} {t.pcs}
                     </span>
                   </div>
                   <div className="py-3.5 flex items-center justify-between gap-3">
-                    <span className="text-sm text-[#6B7280]">Total Order Value</span>
+                    <span className="text-sm text-[#6B7280]">{t.totalOrderValue}</span>
                     <span className="text-base font-medium text-[#202124] tabular-nums">
                       {formatBDT(mergeSummary.totalValueBDT)}
                     </span>
@@ -787,14 +781,14 @@ export function DistributorApp({
 
                 {/* Selected Date Range (Figma 18:110-18:111) */}
                 <div className="space-y-1.5">
-                  <p className="text-sm text-[#6B7280]">Selected Date Range</p>
+                  <p className="text-sm text-[#6B7280]">{t.selectedDateRange}</p>
                   <p className="text-base font-medium text-[#202124]">{appliedRangeLabel}</p>
                 </div>
 
                 {/* Dealer-wise breakdown accordions (Figma 18:112-18:121) */}
                 <div className="space-y-2.5">
                   <h2 className="font-display text-base font-semibold text-[#202124]">
-                    Dealer-wise breakdown
+                    {t.dealerWiseBreakdown}
                   </h2>
                   {selectedOrdersForMerge.map((ord) => {
                     const expanded = expandedDealerIds.includes(ord.id);
@@ -866,21 +860,21 @@ export function DistributorApp({
                     onClick={handleConfirmAndSend}
                     className="min-h-[44px] px-6 rounded-xl bg-[#87102A] hover:bg-[#73091F] disabled:bg-[#9CA3AF] text-white text-[13px] font-medium transition-colors"
                   >
-                    Confirm &amp; Send to Company
+                    {t.confirmAndSend}
                   </button>
                   <button
                     type="button"
                     onClick={() => setView('dealer_orders')}
                     className="min-h-[46px] px-5 rounded-xl bg-white border border-[#E5E7EB] text-[#87102A] text-sm font-medium hover:bg-[#F7E8ED]/40"
                   >
-                    Edit Orders
+                    {t.editOrders}
                   </button>
                   <button
                     type="button"
                     onClick={() => setView('dealer_orders')}
                     className="min-h-[46px] px-5 rounded-xl bg-white border border-[#E5E7EB] text-[#87102A] text-sm font-medium hover:bg-[#F7E8ED]/40"
                   >
-                    Back to Dealer Orders
+                    {t.backToDealerOrders}
                   </button>
                 </div>
               </>
@@ -1265,10 +1259,10 @@ export function DistributorApp({
           <ChannelMoreMenu
             role="distributor"
             scopeId={current.distributorId}
-            subtitle="Business tools and help"
-            profileTitle="Business profile"
-            reportsTitle="Purchase reports"
-            staffTitle="Staff management"
+            subtitle={t.moreBusinessSub}
+            profileTitle={t.businessProfile}
+            reportsTitle={t.purchaseReports}
+            staffTitle={t.staffManagement}
             profileDetails={{
               heading: current.businessName,
               subheading: `${current.distributorId} · ${current.city}, ${current.division}`,
@@ -1310,11 +1304,11 @@ export function DistributorApp({
       >
         {(
           [
-            { key: 'home', label: 'Home', icon: Home, target: 'home' as DistView },
-            { key: 'orders', label: 'Orders', icon: Package, target: 'orders' as DistView },
-            { key: 'dealers', label: 'Dealers', icon: Store, target: 'dealers' as DistView },
-            { key: 'reports', label: 'Reports', icon: BarChart3, target: 'reports' as DistView },
-            { key: 'more', label: 'More', icon: MoreHorizontal, target: 'more' as DistView },
+            { key: 'home', label: t.navHome, icon: Home, target: 'home' as DistView },
+            { key: 'orders', label: t.navOrders, icon: Package, target: 'orders' as DistView },
+            { key: 'dealers', label: t.navDealers, icon: Store, target: 'dealers' as DistView },
+            { key: 'reports', label: t.navReports, icon: BarChart3, target: 'reports' as DistView },
+            { key: 'more', label: t.navMore, icon: MoreHorizontal, target: 'more' as DistView },
           ] as const
         ).map((item) => {
           const Icon = item.icon;

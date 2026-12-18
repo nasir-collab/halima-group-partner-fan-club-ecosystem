@@ -10,7 +10,8 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useChannel } from '../context/ChannelContext';
-import { ChannelRole } from '../types/ecosystem';
+import { LANG_OPTIONS, TRANSLATIONS } from '../data/translations';
+import { ChannelRole, Language } from '../types/ecosystem';
 import { ChannelSheetModal } from './ChannelUI';
 import { DistributorApp } from './DistributorApp';
 import {
@@ -23,7 +24,7 @@ import { SplashAndRoleScreen } from './SplashAndRoleScreen';
 export function ChannelShell() {
   const {
     language,
-    toggleLanguage,
+    setLanguage,
     authStage,
     setAuthStage,
     role,
@@ -35,6 +36,7 @@ export function ChannelShell() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const t = TRANSLATIONS[language];
 
   const switchRole = (next: ChannelRole) => {
     setMenuOpen(false);
@@ -83,14 +85,27 @@ export function ChannelShell() {
     <div className="min-h-screen bg-[#ECEEF2] flex flex-col items-center justify-start sm:justify-center sm:py-6 sm:px-4">
       {/* Subtle Desktop Context Bar above Mobile Frame */}
       <div className="hidden sm:flex w-full max-w-[420px] items-center justify-between text-[11px] text-[#6B7280] pb-2.5 px-1">
-        <span className="font-semibold text-[#202124]">Halima Brands · Channel OS</span>
+        <span className="font-semibold text-[#202124]">Halima Brands · {t.channelOs}</span>
         <div className="flex items-center gap-2">
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as Language)}
+            aria-label={t.languageLabel}
+            className="bg-white border border-[#D5D9E0] rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[#202124] focus:outline-none cursor-pointer"
+          >
+            {LANG_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <span aria-hidden="true">·</span>
           <button
             type="button"
             onClick={() => setAuthStage('role_select')}
             className="font-medium text-[#87102A] hover:underline"
           >
-            Role Switcher
+            {t.switchRole}
           </button>
           <span aria-hidden="true">·</span>
           <button
@@ -104,7 +119,7 @@ export function ChannelShell() {
         </div>
       </div>
 
-      {/* Centered Mobile Prototype Frame (edge-to-edge on phones, crisp 420px phone card on desktop) */}
+      {/* Centered Mobile Prototype Frame */}
       <div className="w-full sm:max-w-[420px] min-h-screen sm:min-h-[820px] sm:max-h-[860px] bg-[#F8F8F9] sm:rounded-[28px] sm:border sm:border-[#D5D9E0] sm:shadow-2xl flex flex-col overflow-hidden">
         {renderActiveScreen()}
       </div>
@@ -112,25 +127,32 @@ export function ChannelShell() {
       {/* Channel OS Menu & Role Switcher Modal */}
       <ChannelSheetModal
         open={menuOpen}
-        title="Halima Brands · Channel OS"
+        title={`Halima Brands · ${t.channelOs}`}
         onClose={() => setMenuOpen(false)}
       >
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB]">
-            <span className="text-xs font-semibold text-[#202124]">Language / ভাষা</span>
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              className="min-h-[36px] px-3 rounded-lg bg-white border border-[#E5E7EB] text-xs font-semibold text-[#87102A] inline-flex items-center gap-1.5"
+            <span className="text-xs font-semibold text-[#202124] flex items-center gap-1.5">
+              <Globe className="w-4 h-4 text-[#87102A]" />
+              <span>{t.languageLabel}</span>
+            </span>
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as Language)}
+              aria-label={t.languageLabel}
+              className="min-h-[36px] px-2.5 rounded-lg bg-white border border-[#E5E7EB] text-xs font-semibold text-[#87102A] focus:outline-none cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5" />
-              <span>{language === 'en' ? 'বাংলা' : 'English'}</span>
-            </button>
+              {LANG_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
-              Switch Role
+              {t.switchRole}
             </p>
             <button
               type="button"
@@ -142,7 +164,7 @@ export function ChannelShell() {
               }`}
             >
               <Building2 className="w-4 h-4" />
-              <span>Distributor App</span>
+              <span>{t.roleDistributor}</span>
             </button>
             <button
               type="button"
@@ -154,7 +176,7 @@ export function ChannelShell() {
               }`}
             >
               <Store className="w-4 h-4" />
-              <span>Dealer / Retailer</span>
+              <span>{t.roleDealer}</span>
             </button>
             <button
               type="button"
@@ -166,7 +188,7 @@ export function ChannelShell() {
               }`}
             >
               <UserCheck className="w-4 h-4" />
-              <span>Sales Officer</span>
+              <span>{t.roleSales}</span>
             </button>
             <button
               type="button"
@@ -178,7 +200,7 @@ export function ChannelShell() {
               }`}
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>Halima Brands HQ (Admin)</span>
+              <span>{t.roleHq}</span>
             </button>
           </div>
 
@@ -192,7 +214,7 @@ export function ChannelShell() {
               className="min-h-[42px] px-3 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB] text-xs font-semibold text-[#202124] inline-flex items-center justify-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#87102A]" />
-              <span>1st Page Splash</span>
+              <span>{t.firstPageSplash}</span>
             </button>
             <button
               type="button"
@@ -203,7 +225,7 @@ export function ChannelShell() {
               className="min-h-[42px] px-3 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB] text-xs font-semibold text-[#87102A] inline-flex items-center justify-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Demo</span>
+              <span>{t.resetDemo}</span>
             </button>
           </div>
         </div>
@@ -212,7 +234,7 @@ export function ChannelShell() {
       {/* Notifications Sheet */}
       <ChannelSheetModal
         open={notifOpen}
-        title="Notifications"
+        title={t.notifications}
         onClose={() => setNotifOpen(false)}
       >
         <div className="space-y-3">
@@ -223,7 +245,7 @@ export function ChannelShell() {
               className="text-xs font-semibold text-[#87102A] inline-flex items-center gap-1"
             >
               <CheckCheck className="w-3.5 h-3.5" />
-              <span>Mark all read</span>
+              <span>{t.markAllRead}</span>
             </button>
           </div>
           <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-xl overflow-hidden">

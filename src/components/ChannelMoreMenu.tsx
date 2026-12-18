@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Gift,
+  Globe,
   HelpCircle,
   LogOut,
   Map as MapIcon,
@@ -18,7 +19,8 @@ import {
 } from 'lucide-react';
 import { useChannel } from '../context/ChannelContext';
 import { CHANNEL_REWARD_PERKS } from '../data/halimaData';
-import { ChannelRole } from '../types/ecosystem';
+import { LANG_OPTIONS, TRANSLATIONS } from '../data/translations';
+import { ChannelRole, Language } from '../types/ecosystem';
 import { ChannelBadge } from './ChannelUI';
 
 type MorePanel =
@@ -58,6 +60,8 @@ export function ChannelMoreMenu({
   onOpenNotifications,
 }: ChannelMoreMenuProps) {
   const {
+    language,
+    setLanguage,
     distributors,
     dealers,
     companyPOs,
@@ -70,6 +74,8 @@ export function ChannelMoreMenu({
     claimRewardPerk,
     setAuthStage,
   } = useChannel();
+
+  const t = TRANSLATIONS[language];
 
   const [panel, setPanel] = useState<MorePanel>('menu');
   const [staffName, setStaffName] = useState('');
@@ -119,7 +125,7 @@ export function ChannelMoreMenu({
           className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#87102A]"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to More</span>
+          <span>{t.backToMore}</span>
         </button>
 
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3.5">
@@ -163,7 +169,7 @@ export function ChannelMoreMenu({
           className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#87102A]"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to More</span>
+          <span>{t.backToMore}</span>
         </button>
 
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3">
@@ -259,7 +265,7 @@ export function ChannelMoreMenu({
           className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#87102A]"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to More</span>
+          <span>{t.backToMore}</span>
         </button>
 
         <div className="rounded-2xl bg-white border border-[#E5E7EB] overflow-hidden">
@@ -347,7 +353,7 @@ export function ChannelMoreMenu({
           className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#87102A]"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to More</span>
+          <span>{t.backToMore}</span>
         </button>
 
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3">
@@ -391,7 +397,7 @@ export function ChannelMoreMenu({
           className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#87102A]"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to More</span>
+          <span>{t.backToMore}</span>
         </button>
 
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3.5">
@@ -479,26 +485,26 @@ export function ChannelMoreMenu({
     },
     {
       key: 'network',
-      label: 'Network map',
+      label: t.networkMap,
       icon: MapIcon,
       onClick: () => setPanel('network_map'),
     },
     {
       key: 'help',
-      label: 'Help centre',
+      label: t.helpCentre,
       icon: HelpCircle,
       onClick: () => setPanel('help'),
     },
     {
       key: 'notifications',
-      label: 'Notifications',
+      label: t.notifications,
       icon: Bell,
       badge: unreadCount > 0 ? `${unreadCount}` : undefined,
       onClick: onOpenNotifications,
     },
     {
       key: 'rewards',
-      label: 'Rewards',
+      label: t.rewards,
       icon: Gift,
       onClick: () => setPanel('rewards'),
     },
@@ -507,13 +513,34 @@ export function ChannelMoreMenu({
   return (
     <div className="space-y-3">
       {/* Header matching uploaded screenshot */}
-      <div className="flex items-center gap-3 px-0.5 pt-1 pb-1">
-        <div className="w-11 h-11 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center shrink-0">
-          <MoreHorizontal className="w-5 h-5" />
+      <div className="flex items-center justify-between gap-2 px-0.5 pt-1 pb-1">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center shrink-0">
+            <MoreHorizontal className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="font-display text-xl font-bold text-[#202124] leading-tight">
+              {t.moreTitle}
+            </h1>
+            <p className="text-xs text-[#6B7280] truncate">{subtitle}</p>
+          </div>
         </div>
-        <div>
-          <h1 className="font-display text-xl font-bold text-[#202124] leading-tight">More</h1>
-          <p className="text-xs text-[#6B7280]">{subtitle}</p>
+
+        {/* Multi-language dropdown: English & বাংলা (Bangladeshi) */}
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-[#E5E7EB] shrink-0">
+          <Globe className="w-3.5 h-3.5 text-[#87102A] shrink-0" />
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as Language)}
+            aria-label={t.languageLabel}
+            className="bg-transparent text-xs font-semibold text-[#202124] focus:outline-none cursor-pointer"
+          >
+            {LANG_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -556,7 +583,7 @@ export function ChannelMoreMenu({
             <span className="w-10 h-10 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center shrink-0">
               <LogOut className="w-5 h-5" />
             </span>
-            <span className="text-[15px] font-semibold text-[#87102A]">Logout</span>
+            <span className="text-[15px] font-semibold text-[#87102A]">{t.logout}</span>
           </span>
           <ChevronRight className="w-4 h-4 text-[#87102A] shrink-0" />
         </button>

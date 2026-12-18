@@ -11,12 +11,13 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useChannel } from '../context/ChannelContext';
-import { ChannelRole } from '../types/ecosystem';
+import { LANG_OPTIONS, TRANSLATIONS } from '../data/translations';
+import { ChannelRole, Language } from '../types/ecosystem';
 
 export function SplashAndRoleScreen() {
   const {
     language,
-    toggleLanguage,
+    setLanguage,
     authStage,
     setAuthStage,
     role,
@@ -42,7 +43,7 @@ export function SplashAndRoleScreen() {
   const [otpCode, setOtpCode] = useState('');
   const [otpError, setOtpError] = useState('');
 
-  const isBn = language === 'bn';
+  const t = TRANSLATIONS[language];
 
   useEffect(() => {
     if (authStage !== 'splash') return;
@@ -55,7 +56,6 @@ export function SplashAndRoleScreen() {
     };
   }, [authStage, setAuthStage]);
 
-  // Keep mobile hint synced with selected account when role changes
   useEffect(() => {
     if (selectedRole === 'distributor') {
       const d =
@@ -82,7 +82,7 @@ export function SplashAndRoleScreen() {
   ).length;
 
   // =========================================================================
-  // BEAT 1: EXACT FIGMA SPLASH SCREEN (20:3) FOR HALIMA BRANDS
+  // BEAT 1: FIGMA SPLASH SCREEN (20:3) FOR HALIMA BRANDS
   // =========================================================================
   if (authStage === 'splash') {
     return (
@@ -112,22 +112,22 @@ export function SplashAndRoleScreen() {
 
           <div className="mt-6 space-y-1">
             <p className="font-display text-3xl font-extrabold italic tracking-tight text-white">
-              HALIMA
+              {t.brandHalima}
             </p>
             <p className="text-[11px] font-semibold tracking-[0.28em] uppercase text-white/90">
-              BRANDS
+              {t.brandSub}
             </p>
           </div>
 
           <div className="mt-5 px-4 py-1.5 rounded-full border border-white/25 bg-white/10 text-[11px] font-semibold tracking-[0.18em] uppercase text-white">
-            CHANNEL OS
+            {t.channelOs}
           </div>
 
           <h1 className="mt-6 font-display text-2xl font-bold tracking-tight text-white">
-            Distributor App
+            {t.distributorApp}
           </h1>
           <p className="mt-2 text-sm text-white/85 max-w-[260px] leading-relaxed">
-            Orders, dealers and business growth—all connected.
+            {t.splashTagline}
           </p>
         </div>
 
@@ -138,14 +138,14 @@ export function SplashAndRoleScreen() {
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="text-xs text-white/75">Powered by Halima Brands</p>
+          <p className="text-xs text-white/75">{t.poweredBy}</p>
         </div>
       </div>
     );
   }
 
   // =========================================================================
-  // BEAT 2: ROLE-BASED SIGN-IN & PORTAL ENTRY (1st Interactive Screen)
+  // BEAT 2: ROLE-BASED SIGN-IN & PORTAL ENTRY (WITH LANGUAGE DROPDOWN)
   // =========================================================================
   const handleVerifyAndEnter = () => {
     if (otpCode.trim().length !== 4) {
@@ -159,43 +159,33 @@ export function SplashAndRoleScreen() {
   const roleCards: {
     id: ChannelRole;
     title: string;
-    titleBn: string;
     subtitle: string;
-    subtitleBn: string;
     badge?: string;
     icon: typeof Building2;
   }[] = [
     {
       id: 'distributor',
-      title: 'Distributor App',
-      titleBn: 'ডিস্ট্রিবিউটর অ্যাপ',
-      subtitle: 'Dealer orders, order merge, quick order & reports',
-      subtitleBn: 'ডিলার অর্ডার মার্জ, কুইক অর্ডার এবং রিপোর্ট',
-      badge: `${pendingDealerCount} Pending`,
+      title: t.roleDistributor,
+      subtitle: t.roleDistributorSub,
+      badge: `${pendingDealerCount}`,
       icon: Building2,
     },
     {
       id: 'dealer',
-      title: 'Dealer / Retailer',
-      titleBn: 'ডিলার / রিটেইলার',
-      subtitle: 'Place stock orders to your assigned distributor',
-      subtitleBn: 'ডিস্ট্রিবিউটরের কাছে সরাসরি স্টক অর্ডার পাঠান',
+      title: t.roleDealer,
+      subtitle: t.roleDealerSub,
       icon: Store,
     },
     {
       id: 'sales_officer',
-      title: 'Sales Officer',
-      titleBn: 'সেলস অফিসার',
-      subtitle: 'Log dealer visits & assist order capture',
-      subtitleBn: 'ডিলার ভিজিট ও ফিল্ড অর্ডার সহায়তা',
+      title: t.roleSales,
+      subtitle: t.roleSalesSub,
       icon: UserCheck,
     },
     {
       id: 'company_admin',
-      title: 'Halima Brands HQ',
-      titleBn: 'হালিমা ব্র্যান্ডস এইচকিউ',
-      subtitle: 'Review merged company POs & plant dispatch',
-      subtitleBn: 'মার্জ করা কোম্পানি পিও ও ডিসপ্যাচ অনুমোদন',
+      title: t.roleHq,
+      subtitle: t.roleHqSub,
       badge: `${companyPOs.length} POs`,
       icon: ShieldCheck,
     },
@@ -217,17 +207,24 @@ export function SplashAndRoleScreen() {
         />
         <div className="relative z-10 flex items-center justify-between gap-2">
           <span className="px-2.5 py-1 rounded-full border border-white/25 bg-white/10 text-[10px] font-semibold tracking-[0.16em] uppercase">
-            CHANNEL OS
+            {t.channelOs}
           </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              className="min-h-[34px] px-3 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-xs font-semibold inline-flex items-center gap-1.5"
+
+          {/* Language Dropdown: English & বাংলা (Bangladeshi) */}
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/25 bg-white/10">
+            <Globe className="w-3.5 h-3.5 text-white shrink-0" />
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as Language)}
+              aria-label={t.languageLabel}
+              className="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer pr-1"
             >
-              <Globe className="w-3.5 h-3.5" />
-              <span>{isBn ? 'EN' : 'বাংলা'}</span>
-            </button>
+              {LANG_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value} className="text-[#202124] bg-white">
+                  {opt.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -237,11 +234,12 @@ export function SplashAndRoleScreen() {
           </div>
           <div>
             <p className="font-display text-2xl font-extrabold italic tracking-tight leading-none">
-              HALIMA <span className="not-italic font-semibold text-sm tracking-widest uppercase opacity-90">BRANDS</span>
+              {t.brandHalima}{' '}
+              <span className="not-italic font-semibold text-sm tracking-widest uppercase opacity-90">
+                {t.brandSub}
+              </span>
             </p>
-            <p className="text-xs text-white/85 mt-1">
-              {isBn ? 'আপনার রোল নির্বাচন করে প্রবেশ করুন' : 'Select your role to launch Channel OS'}
-            </p>
+            <p className="text-xs text-white/85 mt-1">{t.selectRoleTitle}</p>
           </div>
         </div>
       </div>
@@ -249,9 +247,7 @@ export function SplashAndRoleScreen() {
       {/* Role Cards + Account Selector */}
       <div className="flex-1 px-4 -mt-3 pb-6 space-y-3.5 relative z-10">
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] space-y-2.5">
-          <p className="text-xs font-semibold text-[#6B7280]">
-            {isBn ? 'ভূমিকা নির্বাচন (Role-Based Access)' : 'Choose Role (Role-Based Access)'}
-          </p>
+          <p className="text-xs font-semibold text-[#6B7280]">{t.chooseRoleLabel}</p>
 
           <div className="space-y-2">
             {roleCards.map((item) => {
@@ -278,7 +274,7 @@ export function SplashAndRoleScreen() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-display font-semibold text-sm text-[#202124]">
-                        {isBn ? item.titleBn : item.title}
+                        {item.title}
                       </p>
                       {item.badge && (
                         <span className="px-2 py-0.5 rounded-full bg-[#F7E8ED] text-[#87102A] text-[10px] font-mono font-semibold shrink-0">
@@ -286,9 +282,7 @@ export function SplashAndRoleScreen() {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
-                      {isBn ? item.subtitleBn : item.subtitle}
-                    </p>
+                    <p className="text-xs text-[#6B7280] mt-0.5">{item.subtitle}</p>
                   </div>
                   {active && <CheckCircle2 className="w-4 h-4 text-[#87102A] shrink-0 mt-1" />}
                 </button>
@@ -296,21 +290,15 @@ export function SplashAndRoleScreen() {
             })}
           </div>
 
-          {/* Account Picker for Selected Role */}
+          {/* Account Picker */}
           {selectedRole !== 'company_admin' && (
             <div className="pt-2 border-t border-[#F3F4F6] space-y-1.5">
               <label className="block text-[11px] font-semibold text-[#6B7280]">
                 {selectedRole === 'distributor'
-                  ? isBn
-                    ? 'ডিস্ট্রিবিউটর অ্যাকাউন্ট'
-                    : 'Active Distributor Account'
+                  ? t.activeDistAccount
                   : selectedRole === 'dealer'
-                  ? isBn
-                    ? 'ডিলার অ্যাকাউন্ট'
-                    : 'Active Dealer Account'
-                  : isBn
-                  ? 'সেলস অফিসার অ্যাকাউন্ট'
-                  : 'Active Sales Officer'}
+                  ? t.activeDealerAccount
+                  : t.activeOfficerAccount}
               </label>
 
               {selectedRole === 'distributor' && (
@@ -365,15 +353,7 @@ export function SplashAndRoleScreen() {
               className="text-xs font-medium text-[#87102A] inline-flex items-center gap-1.5 hover:underline"
             >
               <KeyRound className="w-3.5 h-3.5" />
-              <span>
-                {otpMode
-                  ? isBn
-                    ? 'ওটিপি ছাড়া সরাসরি প্রবেশ করুন'
-                    : 'Use instant demo sign-in instead'
-                  : isBn
-                  ? 'মোবাইল ওটিপি দিয়ে সাইন-ইন করুন'
-                  : 'Or sign in with Mobile OTP'}
-              </span>
+              <span>{otpMode ? t.useInstantSignIn : t.useOtpSignIn}</span>
             </button>
           </div>
 
@@ -381,7 +361,7 @@ export function SplashAndRoleScreen() {
             <div className="p-3 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB] space-y-2.5">
               <div>
                 <label className="block text-[11px] font-medium text-[#6B7280] mb-1">
-                  Registered Mobile (+880)
+                  {t.registeredMobile}
                 </label>
                 <input
                   type="tel"
@@ -409,7 +389,7 @@ export function SplashAndRoleScreen() {
                   }}
                   className="w-full min-h-[44px] rounded-xl bg-[#87102A] text-white text-xs font-semibold"
                 >
-                  Send OTP (Demo: 4829)
+                  {t.sendOtp}
                 </button>
               ) : (
                 <div className="space-y-2">
@@ -427,7 +407,7 @@ export function SplashAndRoleScreen() {
                       onClick={() => setOtpCode('4829')}
                       className="min-h-[42px] px-3 rounded-xl bg-white border border-[#E5E7EB] text-xs font-medium text-[#6B7280]"
                     >
-                      Auto-fill
+                      {t.autoFill}
                     </button>
                   </div>
                   <button
@@ -435,7 +415,7 @@ export function SplashAndRoleScreen() {
                     onClick={handleVerifyAndEnter}
                     className="w-full min-h-[44px] rounded-xl bg-[#87102A] text-white text-xs font-semibold"
                   >
-                    Verify &amp; Sign In
+                    {t.verifyAndSignIn}
                   </button>
                 </div>
               )}
@@ -449,12 +429,7 @@ export function SplashAndRoleScreen() {
               className="w-full min-h-[48px] px-5 rounded-xl bg-[#87102A] hover:bg-[#73091F] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors mt-1"
             >
               <span>
-                {isBn ? 'এগিয়ে যান' : 'Enter'}{' '}
-                {
-                  roleCards.find((r) => r.id === selectedRole)?.[
-                    isBn ? 'titleBn' : 'title'
-                  ]
-                }
+                {t.enterPrefix} {roleCards.find((r) => r.id === selectedRole)?.title}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -462,13 +437,13 @@ export function SplashAndRoleScreen() {
         </div>
 
         <div className="flex items-center justify-between px-1 text-[11px] text-[#6B7280]">
-          <span>Powered by Halima Brands</span>
+          <span>{t.poweredBy}</span>
           <button
             type="button"
             onClick={() => setAuthStage('splash')}
             className="font-medium text-[#87102A] hover:underline"
           >
-            Replay Splash
+            {t.replaySplash}
           </button>
         </div>
       </div>

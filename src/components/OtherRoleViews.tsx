@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useChannel } from '../context/ChannelContext';
 import { HALIMA_PRODUCTS, TRADE_SCHEMES } from '../data/halimaData';
+import { TRANSLATIONS } from '../data/translations';
 import { OrderLineItem } from '../types/ecosystem';
 import { ChannelMoreMenu } from './ChannelMoreMenu';
 import { ChannelAppBar, ChannelBadge } from './ChannelUI';
@@ -35,6 +36,7 @@ export function DealerAppView({
   onOpenNotifications: () => void;
 }) {
   const {
+    language,
     dealers,
     distributors,
     dealerOrders,
@@ -43,6 +45,7 @@ export function DealerAppView({
     setActiveDealerCode,
     submitDealerOrder,
   } = useChannel();
+  const t = TRANSLATIONS[language];
 
   const dealer = dealers.find((d) => d.dealerCode === activeDealerCode) || dealers[0];
   const assignedDist = distributors.find((d) => d.distributorId === dealer.distributorId);
@@ -87,7 +90,7 @@ export function DealerAppView({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#87102A]">
-                  Dealer Portal · {dealer.dealerCode}
+                  {t.dealerPortal} · {dealer.dealerCode}
                 </p>
                 <h1 className="font-display text-lg font-semibold text-[#202124] mt-0.5">
                   {dealer.shopName}
@@ -146,7 +149,7 @@ export function DealerAppView({
             ) : (
               <>
                 <h2 className="font-display font-semibold text-sm text-[#202124]">
-                  Select Halima Brands Stock
+                  {t.selectHalimaStock}
                 </h2>
                 <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-xl overflow-hidden">
                   {HALIMA_PRODUCTS.map((p) => {
@@ -200,7 +203,7 @@ export function DealerAppView({
                 >
                   <ShoppingCart className="w-4 h-4" />
                   <span>
-                    Send Order to Distributor (
+                    {t.sendOrderToDist} (
                     {formatBDT(
                       HALIMA_PRODUCTS.reduce(
                         (s, p) => s + (cart[p.sku] || 0) * p.unitPriceBDT,
@@ -302,10 +305,10 @@ export function DealerAppView({
           <ChannelMoreMenu
             role="dealer"
             scopeId={dealer.dealerCode}
-            subtitle="Shop tools and help"
-            profileTitle="Shop profile"
-            reportsTitle="Purchase reports"
-            staffTitle="Counter staff"
+            subtitle={t.moreShopSub}
+            profileTitle={t.shopProfile}
+            reportsTitle={t.purchaseReports}
+            staffTitle={t.counterStaff}
             profileDetails={{
               heading: dealer.shopName,
               subheading: `${dealer.dealerCode} · ${dealer.city}`,
@@ -332,11 +335,11 @@ export function DealerAppView({
       >
         {(
           [
-            { key: 'order', label: 'Order', icon: ShoppingCart },
-            { key: 'history', label: 'History', icon: Package },
-            { key: 'schemes', label: 'Schemes', icon: Gift },
-            { key: 'reports', label: 'Reports', icon: BarChart3 },
-            { key: 'more', label: 'More', icon: MoreHorizontal },
+            { key: 'order', label: t.navOrder, icon: ShoppingCart },
+            { key: 'history', label: t.navHistory, icon: Package },
+            { key: 'schemes', label: t.navSchemes, icon: Gift },
+            { key: 'reports', label: t.navReports, icon: BarChart3 },
+            { key: 'more', label: t.navMore, icon: MoreHorizontal },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -371,6 +374,7 @@ export function SalesOfficerAppView({
   onOpenNotifications: () => void;
 }) {
   const {
+    language,
     salesOfficers,
     activeOfficerId,
     setActiveOfficerId,
@@ -379,6 +383,7 @@ export function SalesOfficerAppView({
     logFieldVisit,
     notifications,
   } = useChannel();
+  const t = TRANSLATIONS[language];
 
   const officer = salesOfficers.find((s) => s.id === activeOfficerId) || salesOfficers[0];
   const officerVisits = visits.filter((v) => v.officerId === officer.id);
@@ -420,7 +425,7 @@ export function SalesOfficerAppView({
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#87102A] flex items-center gap-1">
                   <UserCheck className="w-3.5 h-3.5" />
-                  <span>Sales Officer</span>
+                  <span>{t.salesOfficer}</span>
                 </p>
                 <h1 className="font-display text-lg font-semibold text-[#202124] mt-0.5">
                   {officer.name}
@@ -451,7 +456,7 @@ export function SalesOfficerAppView({
             >
               <h2 className="font-display font-semibold text-sm text-[#202124] flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-[#87102A]" />
-                <span>Log Dealer Visit</span>
+                <span>{t.logDealerVisit}</span>
               </h2>
               <input
                 type="text"
@@ -479,14 +484,14 @@ export function SalesOfficerAppView({
                 type="submit"
                 className="w-full min-h-[44px] rounded-xl bg-[#87102A] text-white text-xs font-semibold"
               >
-                Save Field Visit
+                {t.saveFieldVisit}
               </button>
             </form>
 
             <div className="rounded-2xl bg-white border border-[#E5E7EB] overflow-hidden">
               <div className="p-3.5 border-b border-[#E5E7EB]">
                 <h2 className="font-display font-semibold text-sm text-[#202124]">
-                  Recent Visits ({officerVisits.length})
+                  {t.recentVisits} ({officerVisits.length})
                 </h2>
               </div>
               <div className="divide-y divide-[#F3F4F6]">
@@ -546,10 +551,10 @@ export function SalesOfficerAppView({
           <ChannelMoreMenu
             role="sales_officer"
             scopeId={officer.id}
-            subtitle="Field tools and help"
-            profileTitle="Officer profile"
-            reportsTitle="Territory reports"
-            staffTitle="Beat & field team"
+            subtitle={t.moreFieldSub}
+            profileTitle={t.officerProfile}
+            reportsTitle={t.territoryReports}
+            staffTitle={t.beatFieldTeam}
             profileDetails={{
               heading: officer.name,
               subheading: `${officer.id} · ${officer.title}`,
@@ -573,10 +578,10 @@ export function SalesOfficerAppView({
       >
         {(
           [
-            { key: 'visits', label: 'Visits', icon: Calendar },
-            { key: 'dealers', label: 'Dealers', icon: Store },
-            { key: 'reports', label: 'Reports', icon: BarChart3 },
-            { key: 'more', label: 'More', icon: MoreHorizontal },
+            { key: 'visits', label: t.navVisits, icon: Calendar },
+            { key: 'dealers', label: t.navDealers, icon: Store },
+            { key: 'reports', label: t.navReports, icon: BarChart3 },
+            { key: 'more', label: t.navMore, icon: MoreHorizontal },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -610,7 +615,9 @@ export function CompanyAdminAppView({
   onOpenMenu: () => void;
   onOpenNotifications: () => void;
 }) {
-  const { distributors, dealers, companyPOs, updateCompanyPOStatus, notifications } = useChannel();
+  const { language, distributors, dealers, companyPOs, updateCompanyPOStatus, notifications } =
+    useChannel();
+  const t = TRANSLATIONS[language];
   const unreadCount = notifications.filter((n) => !n.read).length;
   const [tab, setTab] = useState<'pos' | 'network' | 'reports' | 'more'>('pos');
 
@@ -629,10 +636,10 @@ export function CompanyAdminAppView({
           <div className="rounded-xl bg-white border border-[#E5E7EB] p-4 shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)]">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#87102A] flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5" />
-              <span>Halima Brands HQ · Admin</span>
+              <span>{t.hqAdminTitle}</span>
             </p>
             <h1 className="font-display text-lg font-semibold text-[#202124] mt-0.5">
-              Company POs &amp; Channel Control
+              {t.hqControlHeading}
             </h1>
             <div className="grid grid-cols-3 gap-2 pt-3">
               <div className="p-2.5 rounded-lg bg-[#F8F8F9]">
@@ -789,10 +796,10 @@ export function CompanyAdminAppView({
           <ChannelMoreMenu
             role="company_admin"
             scopeId="HQ"
-            subtitle="HQ governance and help"
-            profileTitle="Company profile"
-            reportsTitle="Channel reports"
-            staffTitle="HQ & regional team"
+            subtitle={t.moreHqSub}
+            profileTitle={t.companyProfile}
+            reportsTitle={t.channelReports}
+            staffTitle={t.hqRegionalTeam}
             profileDetails={{
               heading: 'Halima Brands HQ',
               subheading: 'Cumilla Manufacturing Plant & Dhaka Corporate Office',
@@ -819,10 +826,10 @@ export function CompanyAdminAppView({
       >
         {(
           [
-            { key: 'pos', label: 'Company POs', icon: Package },
-            { key: 'network', label: 'Network', icon: Store },
-            { key: 'reports', label: 'Reports', icon: BarChart3 },
-            { key: 'more', label: 'More', icon: MoreHorizontal },
+            { key: 'pos', label: t.navCompanyPOs, icon: Package },
+            { key: 'network', label: t.navNetwork, icon: Store },
+            { key: 'reports', label: t.navReports, icon: BarChart3 },
+            { key: 'more', label: t.navMore, icon: MoreHorizontal },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
