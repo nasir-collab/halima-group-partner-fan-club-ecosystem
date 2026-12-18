@@ -17,7 +17,6 @@ import {
   ShoppingCart,
   Store,
   Tag,
-  Truck,
   UserPlus,
 } from 'lucide-react';
 import { useChannel } from '../context/ChannelContext';
@@ -29,6 +28,7 @@ import {
   ReportingPeriod,
 } from '../types/ecosystem';
 import { ChannelAppBar, ChannelBadge, ChannelSheetModal } from './ChannelUI';
+import { ChannelMoreMenu } from './ChannelMoreMenu';
 
 type DistView =
   | 'home'
@@ -64,7 +64,6 @@ export function DistributorApp({
     mergeAndSendDealerOrders,
     placeDirectCompanyOrder,
     inviteDealer,
-    setAuthStage,
   } = useChannel();
 
   const current =
@@ -1260,47 +1259,47 @@ export function DistributorApp({
         )}
 
         {/* ================================================================= */}
-        {/* MORE TAB                                                          */}
+        {/* MORE TAB (MATCHING UPLOADED REFERENCE SCREENSHOT)                  */}
         {/* ================================================================= */}
         {view === 'more' && (
-          <div className="space-y-3">
-            <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3">
-              <h1 className="font-display font-semibold text-base text-[#202124]">
-                Distributor Profile
-              </h1>
-              <select
-                value={current.distributorId}
-                onChange={(e) => {
-                  setActiveDistributorId(e.target.value);
-                  setView('home');
-                }}
-                aria-label="Switch distributor"
-                className="w-full min-h-[42px] px-3 rounded-xl border border-[#E5E7EB] bg-[#F8F8F9] text-xs font-medium text-[#202124]"
-              >
-                {distributors.map((d) => (
-                  <option key={d.id} value={d.distributorId}>
-                    {d.distributorId} · {d.businessName}
-                  </option>
-                ))}
-              </select>
-              <div className="text-xs text-[#6B7280] space-y-1">
-                <p>Territory: {current.territory}</p>
-                <p className="flex items-center gap-1.5">
-                  <Truck className="w-3.5 h-3.5 text-[#87102A]" />
-                  <span>
-                    {current.warehouseSqFt} · {current.fleet}
-                  </span>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAuthStage('role_select')}
-                className="w-full min-h-[44px] rounded-xl bg-[#87102A] text-white text-xs font-semibold"
-              >
-                Switch Role (1st Page)
-              </button>
-            </div>
-          </div>
+          <ChannelMoreMenu
+            role="distributor"
+            scopeId={current.distributorId}
+            subtitle="Business tools and help"
+            profileTitle="Business profile"
+            reportsTitle="Purchase reports"
+            staffTitle="Staff management"
+            profileDetails={{
+              heading: current.businessName,
+              subheading: `${current.distributorId} · ${current.city}, ${current.division}`,
+              rows: [
+                { label: 'Proprietor', value: current.ownerName },
+                { label: 'Mobile', value: current.mobile },
+                { label: 'Territory', value: current.territory },
+                { label: 'Warehouse', value: current.warehouseSqFt },
+                { label: 'Delivery Fleet', value: current.fleet },
+              ],
+              switcher: (
+                <select
+                  value={current.distributorId}
+                  onChange={(e) => {
+                    setActiveDistributorId(e.target.value);
+                    setView('home');
+                  }}
+                  aria-label="Switch distributor"
+                  className="w-full min-h-[42px] px-3 rounded-xl border border-[#E5E7EB] bg-[#F8F8F9] text-xs font-medium text-[#202124]"
+                >
+                  {distributors.map((d) => (
+                    <option key={d.id} value={d.distributorId}>
+                      {d.distributorId} · {d.businessName}
+                    </option>
+                  ))}
+                </select>
+              ),
+            }}
+            onOpenReports={() => setView('reports')}
+            onOpenNotifications={onOpenNotifications}
+          />
         )}
       </div>
 

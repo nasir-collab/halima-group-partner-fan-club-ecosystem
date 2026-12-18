@@ -139,3 +139,22 @@ export interface ChannelNotification {
   message: string;
   read: boolean;
 }
+
+export interface ChannelStaffMember {
+  id: string;
+  ownerScopeId: string;
+  name: string;
+  roleTitle: string;
+  phone: string;
+  area: string;
+  active: boolean;
+}
+
+export interface ChannelRewardPerk {
+  id: string;
+  title: string;
+  pointsCost: number;
+  category: string;
+  note: string;
+}
+

@@ -1,5 +1,7 @@
 import {
   ChannelNotification,
+  ChannelRewardPerk,
+  ChannelStaffMember,
   CompanyPurchaseOrder,
   DealerOrder,
   FieldVisit,
@@ -532,3 +534,85 @@ export const INITIAL_NOTIFICATIONS: ChannelNotification[] = [
     read: true,
   },
 ];
+
+export const INITIAL_STAFF_MEMBERS: ChannelStaffMember[] = [
+  {
+    id: 'stf-1',
+    ownerScopeId: 'HL-D-78231',
+    name: 'Md. Sohel Rana',
+    roleTitle: 'Van Delivery Supervisor',
+    phone: '+880 17XX-XXXX81',
+    area: 'Mirpur & Pallabi',
+    active: true,
+  },
+  {
+    id: 'stf-2',
+    ownerScopeId: 'HL-D-78231',
+    name: 'Ariful Islam',
+    roleTitle: 'Order & Dispatch Coordinator',
+    phone: '+880 18XX-XXXX42',
+    area: 'Uttara & Tongi',
+    active: true,
+  },
+  {
+    id: 'stf-3',
+    ownerScopeId: 'HL-D-78244',
+    name: 'Jahirul Haque',
+    roleTitle: 'Route Supervisor',
+    phone: '+880 17XX-XXXX19',
+    area: 'Kandirpar & Laksam',
+    active: true,
+  },
+  {
+    id: 'stf-4',
+    ownerScopeId: 'D-3245',
+    name: 'Mehedi Hasan',
+    roleTitle: 'Counter Sales Associate',
+    phone: '+880 17XX-XXXX63',
+    area: 'Mirpur-10 Shop',
+    active: true,
+  },
+  {
+    id: 'stf-5',
+    ownerScopeId: 'HQ',
+    name: 'Nurul Amin',
+    roleTitle: 'Regional Sales Manager (Dhaka)',
+    phone: '+880 17XX-XXXX05',
+    area: 'Dhaka & Gazipur',
+    active: true,
+  },
+  {
+    id: 'stf-6',
+    ownerScopeId: 'HQ',
+    name: 'Shafiqul Islam',
+    roleTitle: 'Area Sales Manager (East)',
+    phone: '+880 18XX-XXXX09',
+    area: 'Cumilla & Chattogram',
+    active: true,
+  },
+];
+
+export const CHANNEL_REWARD_PERKS: ChannelRewardPerk[] = [
+  {
+    id: 'perk-1',
+    title: 'Priority Cumilla Dispatch Slot',
+    pointsCost: 250,
+    category: 'Logistics Perk',
+    note: 'Same-day loading queue priority for consolidated POs.',
+  },
+  {
+    id: 'perk-2',
+    title: 'Halima Branded Counter Display Kit',
+    pointsCost: 400,
+    category: 'Merchandising',
+    note: 'Acrylic standees + LED demo unit for partner shops.',
+  },
+  {
+    id: 'perk-3',
+    title: '+2% Quarterly Trade Credit Note',
+    pointsCost: 700,
+    category: 'Trade Incentive',
+    note: 'Illustrative credit voucher configurable by Halima ERP.',
+  },
+];
+

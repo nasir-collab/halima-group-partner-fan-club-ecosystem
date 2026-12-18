@@ -3,6 +3,7 @@ import {
   AuthStage,
   ChannelNotification,
   ChannelRole,
+  ChannelStaffMember,
   CompanyPurchaseOrder,
   DealerOrder,
   DealerOrderBreakdown,
@@ -20,6 +21,7 @@ import {
   INITIAL_DISTRIBUTORS,
   INITIAL_NOTIFICATIONS,
   INITIAL_SALES_OFFICERS,
+  INITIAL_STAFF_MEMBERS,
   INITIAL_VISITS,
 } from '../data/halimaData';
 
@@ -37,6 +39,9 @@ interface ChannelState {
   salesOfficers: SalesOfficer[];
   visits: FieldVisit[];
   notifications: ChannelNotification[];
+  staffMembers: ChannelStaffMember[];
+  rewardPoints: number;
+  claimedPerks: string[];
 }
 
 interface ChannelContextValue extends ChannelState {
@@ -64,6 +69,9 @@ interface ChannelContextValue extends ChannelState {
   ) => HalimaDealer;
   updateCompanyPOStatus: (poId: string, status: CompanyPurchaseOrder['status']) => void;
   logFieldVisit: (visit: Omit<FieldVisit, 'id' | 'visitDate'>) => void;
+  addStaffMember: (payload: Omit<ChannelStaffMember, 'id' | 'active'>) => void;
+  toggleStaffActive: (staffId: string) => void;
+  claimRewardPerk: (title: string, cost: number) => boolean;
   markAllNotificationsRead: () => void;
   resetDemoData: () => void;
 }
@@ -84,6 +92,9 @@ const DEFAULT_STATE: ChannelState = {
   salesOfficers: INITIAL_SALES_OFFICERS,
   visits: INITIAL_VISITS,
   notifications: INITIAL_NOTIFICATIONS,
+  staffMembers: INITIAL_STAFF_MEMBERS,
+  rewardPoints: 860,
+  claimedPerks: [],
 };
 
 const ChannelContext = createContext<ChannelContextValue | null>(null);
@@ -136,6 +147,16 @@ export function ChannelProvider({ children }: { children: React.ReactNode }) {
             notifications: Array.isArray(parsed.notifications)
               ? parsed.notifications
               : DEFAULT_STATE.notifications,
+            staffMembers: Array.isArray(parsed.staffMembers)
+              ? parsed.staffMembers
+              : DEFAULT_STATE.staffMembers,
+            rewardPoints:
+              typeof parsed.rewardPoints === 'number'
+                ? parsed.rewardPoints
+                : DEFAULT_STATE.rewardPoints,
+            claimedPerks: Array.isArray(parsed.claimedPerks)
+              ? parsed.claimedPerks
+              : DEFAULT_STATE.claimedPerks,
           };
         }
       }
@@ -397,6 +418,50 @@ export function ChannelProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
+  const addStaffMember: ChannelContextValue['addStaffMember'] = (payload) => {
+    const created: ChannelStaffMember = {
+      ...payload,
+      id: `stf-${Date.now()}`,
+      active: true,
+    };
+    setState((s) => ({
+      ...s,
+      staffMembers: [created, ...s.staffMembers],
+    }));
+  };
+
+  const toggleStaffActive: ChannelContextValue['toggleStaffActive'] = (staffId) => {
+    setState((s) => ({
+      ...s,
+      staffMembers: s.staffMembers.map((st) =>
+        st.id === staffId ? { ...st, active: !st.active } : st
+      ),
+    }));
+  };
+
+  const claimRewardPerk: ChannelContextValue['claimRewardPerk'] = (title, cost) => {
+    if (cost <= 0 || state.rewardPoints < cost) return false;
+    setState((s) => {
+      if (s.rewardPoints < cost) return s;
+      return {
+        ...s,
+        rewardPoints: s.rewardPoints - cost,
+        claimedPerks: [title, ...s.claimedPerks],
+        notifications: [
+          {
+            id: `not-${Date.now()}`,
+            timestamp: 'Just now',
+            title: `Reward Claimed · ${title}`,
+            message: `${cost} Channel OS points redeemed (illustrative demo).`,
+            read: false,
+          },
+          ...s.notifications,
+        ],
+      };
+    });
+    return true;
+  };
+
   const markAllNotificationsRead = () => {
     setState((s) => ({
       ...s,
@@ -430,6 +495,9 @@ export function ChannelProvider({ children }: { children: React.ReactNode }) {
         inviteDealer,
         updateCompanyPOStatus,
         logFieldVisit,
+        addStaffMember,
+        toggleStaffActive,
+        claimRewardPerk,
         markAllNotificationsRead,
         resetDemoData,
       }}
