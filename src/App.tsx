@@ -1,6 +1,7 @@
 import { EcosystemProvider, useEcosystem } from './context/EcosystemContext';
 import { AppShell } from './components/ui/AppShell';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { HalimaSplashScreen } from './components/HalimaSplashScreen';
 import { DistributorOnboarding } from './components/distributor/DistributorOnboarding';
 import { DistributorTracking } from './components/distributor/DistributorTracking';
 import { DistributorPortal } from './components/distributor/DistributorPortal';
@@ -16,6 +17,8 @@ function RouteRenderer() {
   const { route } = useEcosystem();
 
   switch (route) {
+    case 'channel_splash':
+      return <HalimaSplashScreen />;
     case 'welcome':
       return <WelcomeScreen />;
     case 'distributor_apply':

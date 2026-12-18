@@ -12,6 +12,7 @@ export type UserRole =
   | 'super_admin';
 
 export type AppRoute =
+  | 'channel_splash'
   | 'welcome'
   | 'distributor_apply'
   | 'distributor_track'

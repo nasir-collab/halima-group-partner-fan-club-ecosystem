@@ -52,10 +52,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (match) navigate(match.route);
   };
 
+  const isSplash = route === 'channel_splash';
+  const isDistributorOS = route === 'distributor_portal';
+
+  if (isSplash && !mobileFramePreview) {
+    return <div className="min-h-screen bg-[#73091F]">{children}</div>;
+  }
+
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-[#111315] flex flex-col overflow-x-hidden">
-      {/* Top Bar Contract: 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-md border-b border-[#E4E7EC]">
+      {/* Top Bar Contract: hidden on mobile inside Distributor Channel OS so its native Figma crimson header shines */}
+      <header
+        className={`${
+          isDistributorOS ? 'hidden lg:block' : ''
+        } sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-md border-b border-[#E4E7EC]`}
+      >
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
@@ -237,27 +248,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area: Either Responsive Enterprise Layout or Centered 390x844 Phone Preview */}
       {mobileFramePreview ? (
         <main className="flex-1 py-6 px-4 flex justify-center items-start bg-[#ECEFF3]">
-          <div className="w-[390px] max-w-full h-[844px] bg-[#F7F8FA] rounded-[36px] border-[8px] border-[#111315] shadow-2xl flex flex-col overflow-hidden relative">
+          <div className="w-[390px] max-w-full h-[844px] bg-[#F8F8F9] rounded-[36px] border-[8px] border-[#111315] shadow-2xl flex flex-col overflow-hidden relative">
             <div className="h-7 bg-[#111315] flex items-center justify-center shrink-0">
               <div className="w-20 h-3.5 rounded-full bg-[#272A2E]" />
             </div>
             <div
               data-scroll-container
-              className="flex-1 overflow-y-auto px-4 py-4 pb-20 no-scrollbar"
+              className={`flex-1 overflow-y-auto no-scrollbar ${
+                isSplash || isDistributorOS ? '' : 'px-4 py-4 pb-20'
+              }`}
             >
               {children}
             </div>
-            <MobileBottomNav />
+            {!isSplash && !isDistributorOS && <MobileBottomNav />}
           </div>
         </main>
       ) : (
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-24 lg:pb-10">
+        <main
+          className={`flex-1 w-full ${
+            isDistributorOS
+              ? 'max-w-7xl mx-auto lg:px-6 lg:py-6 pb-20 lg:pb-10'
+              : 'max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-24 lg:pb-10'
+          }`}
+        >
           {children}
         </main>
       )}
 
-      {/* Mobile Sticky Bottom Navigation (visible on mobile/tablet, <= 60px height to respect 15% cap) */}
-      {!mobileFramePreview && (
+      {/* Mobile Sticky Bottom Navigation (hidden inside Distributor OS where its own 5-tab bar renders) */}
+      {!mobileFramePreview && !isDistributorOS && (
         <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30">
           <MobileBottomNav />
         </div>
