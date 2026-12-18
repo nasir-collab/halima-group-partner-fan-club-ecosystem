@@ -4,13 +4,17 @@ import {
   HeadphonesIcon,
   Megaphone,
   MessageCircle,
+  Minus,
   Phone,
+  Plus,
   Send,
+  ShoppingCart,
   UserCheck,
 } from 'lucide-react';
 import { useEcosystem } from '../../context/EcosystemContext';
 import { COPY } from '../../data/i18n';
 import { HALIMA_PRODUCTS, INITIAL_CAMPAIGNS } from '../../data/seedData';
+import { OrderLineItem } from '../../types/ecosystem';
 import { BottomSheetModal, StatusBadge } from '../ui/SharedUI';
 
 export function RetailerPortal() {
@@ -22,12 +26,19 @@ export function RetailerPortal() {
     activeRetailerId,
     setActiveRetailerId,
     sendSimulatedWhatsApp,
+    submitRetailerOrderToDistributor,
     navigate,
   } = useEcosystem();
 
   const t = COPY[language];
   const [catFilter, setCatFilter] = useState<string>('All');
   const [connectModalOpen, setConnectModalOpen] = useState(false);
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [orderCart, setOrderCart] = useState<Record<string, number>>({
+    'HL-CHG-30W': 15,
+    'HL-MOB-T1': 10,
+  });
+  const [placedOrderNum, setPlacedOrderNum] = useState<string | null>(null);
   const [inquiryNote, setInquiryNote] = useState(
     'Assalamu Alaikum, we need restock information for Halima 30W Chargers and T-1 Pro handsets.'
   );
@@ -63,6 +74,25 @@ export function RetailerPortal() {
       }: ${inquiryNote.trim()}`,
     });
     setInquirySent(true);
+  };
+
+  const handleSubmitRetailerOrder = () => {
+    const items: OrderLineItem[] = HALIMA_PRODUCTS.filter((p) => (orderCart[p.sku] || 0) > 0).map(
+      (p) => ({
+        sku: p.sku,
+        name: p.name,
+        unitPriceBDT: p.unitPriceBDT,
+        qty: orderCart[p.sku],
+      })
+    );
+    if (items.length === 0) return;
+    const created = submitRetailerOrderToDistributor(
+      current.retailerId || current.referenceNumber,
+      items
+    );
+    if (created) {
+      setPlacedOrderNum(created.orderNumber);
+    }
   };
 
   return (
@@ -140,17 +170,32 @@ export function RetailerPortal() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setInquirySent(false);
-            setConnectModalOpen(true);
-          }}
-          className="min-h-[48px] px-5 rounded-xl bg-[#D71920] hover:bg-[#B01117] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
-        >
-          <Phone className="w-4 h-4" />
-          <span>{t.connectDistributor}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {assignedDist && (
+            <button
+              type="button"
+              onClick={() => {
+                setPlacedOrderNum(null);
+                setOrderModalOpen(true);
+              }}
+              className="min-h-[48px] px-4 rounded-xl bg-[#111315] hover:bg-[#272A2E] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+            >
+              <ShoppingCart className="w-4 h-4" />
+              <span>Place Stock Order</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setInquirySent(false);
+              setConnectModalOpen(true);
+            }}
+            className="min-h-[48px] px-5 rounded-xl bg-[#D71920] hover:bg-[#B01117] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+          >
+            <Phone className="w-4 h-4" />
+            <span>{t.connectDistributor}</span>
+          </button>
+        </div>
       </div>
 
       {/* Promotions & New Launches */}
@@ -314,6 +359,96 @@ export function RetailerPortal() {
             </div>
           )}
         </div>
+      </BottomSheetModal>
+
+      {/* Place Stock Order to Distributor Modal */}
+      <BottomSheetModal
+        open={orderModalOpen}
+        title="Send Stock Order to Distributor"
+        onClose={() => setOrderModalOpen(false)}
+      >
+        {placedOrderNum ? (
+          <div className="py-3 text-center space-y-3">
+            <p className="text-xs font-semibold text-[#15803D]">
+              Order Queued for Distributor Review
+            </p>
+            <p className="font-mono text-lg font-bold text-[#111315]">{placedOrderNum}</p>
+            <p className="text-xs text-[#475467]">
+              Submitted to {assignedDist?.businessName}. It is now visible in the Distributor&apos;s Incoming Dealer Orders Selection queue.
+            </p>
+            <button
+              type="button"
+              onClick={() => setOrderModalOpen(false)}
+              className="w-full min-h-[44px] rounded-xl bg-[#111315] text-white text-xs font-semibold"
+            >
+              Done
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3.5">
+            <p className="text-xs text-[#475467]">
+              Routing to: <strong>{assignedDist?.businessName}</strong> ({assignedDist?.distributorId})
+            </p>
+            <div className="divide-y divide-[#E4E7EC] border border-[#E4E7EC] rounded-xl overflow-hidden">
+              {HALIMA_PRODUCTS.slice(0, 4).map((p) => {
+                const qty = orderCart[p.sku] || 0;
+                return (
+                  <div key={p.id} className="p-3 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#111315] truncate">{p.name}</p>
+                      <p className="font-mono text-[11px] text-[#667085]">
+                        ৳{p.unitPriceBDT.toLocaleString('en-IN')} / pc
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOrderCart((prev) => ({
+                            ...prev,
+                            [p.sku]: Math.max(0, (prev[p.sku] || 0) - 5),
+                          }))
+                        }
+                        aria-label={`Decrease ${p.name}`}
+                        className="w-8 h-8 rounded-lg border border-[#D0D5DD] flex items-center justify-center"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="w-8 text-center font-mono font-bold tabular-nums">
+                        {qty}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOrderCart((prev) => ({
+                            ...prev,
+                            [p.sku]: (prev[p.sku] || 0) + 5,
+                          }))
+                        }
+                        aria-label={`Increase ${p.name}`}
+                        className="w-8 h-8 rounded-lg border border-[#D0D5DD] flex items-center justify-center"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              disabled={HALIMA_PRODUCTS.slice(0, 4).every((p) => (orderCart[p.sku] || 0) === 0)}
+              onClick={handleSubmitRetailerOrder}
+              className="w-full min-h-[46px] rounded-xl bg-[#D71920] hover:bg-[#B01117] disabled:bg-[#9CA3AF] text-white text-xs sm:text-sm font-semibold"
+            >
+              Submit Order (৳
+              {HALIMA_PRODUCTS.slice(0, 4)
+                .reduce((s, p) => s + (orderCart[p.sku] || 0) * p.unitPriceBDT, 0)
+                .toLocaleString('en-IN')}
+              )
+            </button>
+          </div>
+        )}
       </BottomSheetModal>
     </div>
   );

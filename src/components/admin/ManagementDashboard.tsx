@@ -26,12 +26,14 @@ export function ManagementDashboard() {
     retailers,
     fanMembers,
     salesReps,
+    distributorPOs,
     updateDistributorStage,
     updateRetailerStatus,
+    updateCompanyOrderStatus,
     navigate,
   } = useEcosystem();
 
-  const [section, setSection] = useState<'applications' | 'territories' | 'analytics'>(
+  const [section, setSection] = useState<'applications' | 'orders' | 'territories' | 'analytics'>(
     'applications'
   );
   const [showAllRetailers, setShowAllRetailers] = useState(false);
@@ -143,10 +145,11 @@ export function ManagementDashboard() {
       </div>
 
       {/* Section Switcher */}
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#E4E7EC]/70">
+      <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#E4E7EC]/70">
         {(
           [
             { key: 'applications', label: 'Applications' },
+            { key: 'orders', label: `Company POs (${distributorPOs.length})` },
             { key: 'territories', label: 'Territories' },
             { key: 'analytics', label: 'Analytics' },
           ] as const
@@ -155,7 +158,7 @@ export function ManagementDashboard() {
             key={item.key}
             type="button"
             onClick={() => setSection(item.key)}
-            className={`min-h-[42px] rounded-lg text-xs font-semibold transition-colors ${
+            className={`min-h-[42px] px-1 rounded-lg text-xs font-semibold truncate transition-colors ${
               section === item.key
                 ? 'bg-white text-[#111315] shadow-xs'
                 : 'text-[#475467] hover:text-[#111315]'
@@ -339,6 +342,86 @@ export function ManagementDashboard() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* SECTION 1B: DISTRIBUTOR CONSOLIDATED & DIRECT POs */}
+      {section === 'orders' && (
+        <div className="rounded-2xl bg-white border border-[#E4E7EC] overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-[#E4E7EC]">
+            <h2 className="font-display font-bold text-base text-[#111315]">
+              Distributor Company Purchase Orders ({distributorPOs.length})
+            </h2>
+            <p className="text-xs text-[#475467]">
+              Merged dealer orders and direct Quick Orders received from authorised distributors
+            </p>
+          </div>
+          <div className="divide-y divide-[#F2F4F7]">
+            {distributorPOs.map((po) => {
+              const distName =
+                distributors.find((d) => d.distributorId === po.distributorId)?.businessName ||
+                po.distributorId;
+              return (
+                <div
+                  key={po.id}
+                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#111315]">
+                        {po.poNumber}
+                      </span>
+                      <span className="text-[11px] px-2 py-0.5 rounded bg-[#F2F4F7] text-[#344054]">
+                        {po.source}
+                      </span>
+                    </div>
+                    <p className="text-sm font-bold text-[#111315]">{distName}</p>
+                    <p className="text-xs text-[#475467] font-mono">
+                      {po.totalItemsCount} SKUs · {po.totalQty} pcs · ৳
+                      {po.totalValueBDT.toLocaleString('en-IN')} · {po.createdAt}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge
+                      status={
+                        po.status === 'Delivered' || po.status === 'Confirmed by Plant'
+                          ? 'approved'
+                          : po.status === 'Dispatched'
+                          ? 'neutral'
+                          : 'pending'
+                      }
+                      label={po.status}
+                    />
+                    {po.status === 'Submitted to Halima' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateCompanyOrderStatus(po.id, 'Confirmed by Plant');
+                          notify(`${po.poNumber} confirmed by Cumilla Plant.`);
+                        }}
+                        className="min-h-[38px] px-3 rounded-lg bg-[#15803D] text-white text-xs font-semibold"
+                      >
+                        Confirm PO
+                      </button>
+                    )}
+                    {po.status === 'Confirmed by Plant' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateCompanyOrderStatus(po.id, 'Dispatched');
+                          notify(`${po.poNumber} marked Dispatched.`);
+                        }}
+                        className="min-h-[38px] px-3 rounded-lg bg-[#111315] text-white text-xs font-semibold"
+                      >
+                        Dispatch
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

@@ -238,7 +238,73 @@ export interface ProductItem {
   image: string;
   highlights: string[];
   illustrativeTier: string;
+  unitPriceBDT: number;
+  minOrderQty: number;
   isNewLaunch?: boolean;
+}
+
+export interface OrderLineItem {
+  sku: string;
+  name: string;
+  unitPriceBDT: number;
+  qty: number;
+}
+
+export interface DealerOrder {
+  id: string;
+  orderNumber: string;
+  distributorId: string;
+  retailerId: string;
+  retailerName: string;
+  maskedContact: string;
+  territoryLabel: string;
+  orderDate: string;
+  frequencyBucket: 'Daily' | 'Weekly';
+  items: OrderLineItem[];
+  totalQty: number;
+  totalValueBDT: number;
+  status: 'pending_review' | 'merged' | 'dispatched';
+  mergedOrderId?: string;
+}
+
+export interface DealerOrderBreakdown {
+  dealerOrderId: string;
+  orderNumber: string;
+  retailerId: string;
+  retailerName: string;
+  maskedContact: string;
+  orderDate: string;
+  items: OrderLineItem[];
+  totalQty: number;
+  totalValueBDT: number;
+}
+
+export interface DistributorCompanyOrder {
+  id: string;
+  poNumber: string;
+  distributorId: string;
+  source: 'Merged Dealer Orders' | 'Quick Order' | 'Quick Reorder';
+  createdAt: string;
+  dateRangeLabel?: string;
+  includedDealerOrderIds: string[];
+  dealerBreakdown: DealerOrderBreakdown[];
+  consolidatedItems: OrderLineItem[];
+  totalItemsCount: number;
+  totalQty: number;
+  totalValueBDT: number;
+  status: 'Submitted to Halima' | 'Confirmed by Plant' | 'Dispatched' | 'Delivered';
+}
+
+export interface TradeSchemeItem {
+  id: string;
+  title: string;
+  badge: string;
+  validUntil: string;
+  unit: BusinessUnit;
+  minQty: number;
+  benefit: string;
+  description: string;
+  featuredSku: string;
 }
 
 export interface CampaignItem {

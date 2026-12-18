@@ -1,12 +1,16 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   AppRoute,
+  DealerOrder,
+  DealerOrderBreakdown,
   DistributorApplication,
+  DistributorCompanyOrder,
   DistributorStage,
   FanClubMember,
   Language,
   MarketVisitRecord,
   NotificationEvent,
+  OrderLineItem,
   RetailerApplication,
   RetailerStatus,
   SalesRepProfile,
@@ -14,7 +18,9 @@ import {
   WhatsAppMessage,
 } from '../types/ecosystem';
 import {
+  INITIAL_DEALER_ORDERS,
   INITIAL_DISTRIBUTORS,
+  INITIAL_DISTRIBUTOR_POS,
   INITIAL_FAN_MEMBERS,
   INITIAL_NOTIFICATIONS,
   INITIAL_RETAILERS,
@@ -35,6 +41,8 @@ interface EcosystemState {
   visits: MarketVisitRecord[];
   whatsappMessages: WhatsAppMessage[];
   notifications: NotificationEvent[];
+  dealerOrders: DealerOrder[];
+  distributorPOs: DistributorCompanyOrder[];
   activeDistributorId: string;
   activeRetailerId: string;
   activeFanId: string;
@@ -110,6 +118,24 @@ interface EcosystemContextValue extends EcosystemState {
   ) => void;
   sendSimulatedWhatsApp: (msg: Omit<WhatsAppMessage, 'id' | 'timestamp' | 'status'>) => void;
   addMarketVisit: (visit: Omit<MarketVisitRecord, 'id' | 'visitTime'>) => void;
+  mergeAndSendDealerOrders: (
+    distributorId: string,
+    dealerOrderIds: string[],
+    dateRangeLabel?: string
+  ) => DistributorCompanyOrder | null;
+  placeDistributorDirectOrder: (
+    distributorId: string,
+    items: OrderLineItem[],
+    source: 'Quick Order' | 'Quick Reorder'
+  ) => DistributorCompanyOrder | null;
+  submitRetailerOrderToDistributor: (
+    retailerIdOrRef: string,
+    items: OrderLineItem[]
+  ) => DealerOrder | null;
+  updateCompanyOrderStatus: (
+    poId: string,
+    status: DistributorCompanyOrder['status']
+  ) => void;
   markNotificationsRead: () => void;
   resetDemoData: () => void;
 }
@@ -128,6 +154,8 @@ const DEFAULT_STATE: EcosystemState = {
   visits: INITIAL_VISITS,
   whatsappMessages: INITIAL_WHATSAPP_MESSAGES,
   notifications: INITIAL_NOTIFICATIONS,
+  dealerOrders: INITIAL_DEALER_ORDERS,
+  distributorPOs: INITIAL_DISTRIBUTOR_POS,
   activeDistributorId: 'HAL-DIST-0104',
   activeRetailerId: 'HAL-RET-2041',
   activeFanId: 'HAL-FAN-8821',
@@ -175,6 +203,12 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
             notifications: Array.isArray(parsed.notifications)
               ? parsed.notifications
               : DEFAULT_STATE.notifications,
+            dealerOrders: Array.isArray(parsed.dealerOrders)
+              ? parsed.dealerOrders
+              : DEFAULT_STATE.dealerOrders,
+            distributorPOs: Array.isArray(parsed.distributorPOs)
+              ? parsed.distributorPOs
+              : DEFAULT_STATE.distributorPOs,
           };
         }
       }
@@ -666,6 +700,208 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
+  const mergeAndSendDealerOrders: EcosystemContextValue['mergeAndSendDealerOrders'] = (
+    distributorId,
+    dealerOrderIds,
+    dateRangeLabel
+  ) => {
+    const selected = state.dealerOrders.filter(
+      (o) =>
+        o.distributorId === distributorId &&
+        dealerOrderIds.includes(o.id) &&
+        o.status === 'pending_review'
+    );
+    if (selected.length === 0) return null;
+
+    const consolidatedMap = new Map<string, OrderLineItem>();
+    const dealerBreakdown: DealerOrderBreakdown[] = [];
+
+    for (const order of selected) {
+      dealerBreakdown.push({
+        dealerOrderId: order.id,
+        orderNumber: order.orderNumber,
+        retailerId: order.retailerId,
+        retailerName: order.retailerName,
+        maskedContact: order.maskedContact,
+        orderDate: order.orderDate,
+        items: order.items,
+        totalQty: order.totalQty,
+        totalValueBDT: order.totalValueBDT,
+      });
+
+      for (const item of order.items) {
+        const existing = consolidatedMap.get(item.sku);
+        if (existing) {
+          consolidatedMap.set(item.sku, { ...existing, qty: existing.qty + item.qty });
+        } else {
+          consolidatedMap.set(item.sku, { ...item });
+        }
+      }
+    }
+
+    const consolidatedItems = Array.from(consolidatedMap.values());
+    const totalQty = consolidatedItems.reduce((sum, i) => sum + i.qty, 0);
+    const totalValueBDT = consolidatedItems.reduce((sum, i) => sum + i.qty * i.unitPriceBDT, 0);
+    const existingPOs = new Set(state.distributorPOs.map((p) => p.poNumber));
+    const poNumber = safeUniqueNumber(existingPOs, 'PO-HAL-2612-', 110, 880);
+    const newPO: DistributorCompanyOrder = {
+      id: `po-${Date.now()}`,
+      poNumber,
+      distributorId,
+      source: 'Merged Dealer Orders',
+      createdAt: formatNow(),
+      dateRangeLabel: dateRangeLabel || 'All eligible dates',
+      includedDealerOrderIds: selected.map((o) => o.id),
+      dealerBreakdown,
+      consolidatedItems,
+      totalItemsCount: consolidatedItems.length,
+      totalQty,
+      totalValueBDT,
+      status: 'Submitted to Halima',
+    };
+
+    const distObj = state.distributors.find((d) => d.distributorId === distributorId);
+    const notif: NotificationEvent = {
+      id: `not-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: 'Just now',
+      channel: 'App',
+      audience: 'Management',
+      title: `Merged Order Submitted · ${poNumber}`,
+      message: `${distObj?.businessName || distributorId} consolidated ${selected.length} dealer order(s) (${totalQty} pcs · ৳${totalValueBDT.toLocaleString('en-IN')}) to Halima Group.`,
+      read: false,
+    };
+
+    setState((s) => ({
+      ...s,
+      dealerOrders: s.dealerOrders.map((o) =>
+        selected.some((sel) => sel.id === o.id)
+          ? { ...o, status: 'merged' as const, mergedOrderId: poNumber }
+          : o
+      ),
+      distributorPOs: [newPO, ...s.distributorPOs],
+      notifications: [notif, ...s.notifications],
+    }));
+
+    return newPO;
+  };
+
+  const placeDistributorDirectOrder: EcosystemContextValue['placeDistributorDirectOrder'] = (
+    distributorId,
+    items,
+    source
+  ) => {
+    const validItems = items.filter((i) => i.qty > 0);
+    if (validItems.length === 0) return null;
+
+    const totalQty = validItems.reduce((sum, i) => sum + i.qty, 0);
+    const totalValueBDT = validItems.reduce((sum, i) => sum + i.qty * i.unitPriceBDT, 0);
+    const existingPOs = new Set(state.distributorPOs.map((p) => p.poNumber));
+    const poNumber = safeUniqueNumber(existingPOs, 'PO-HAL-2612-', 110, 880);
+
+    const newPO: DistributorCompanyOrder = {
+      id: `po-${Date.now()}`,
+      poNumber,
+      distributorId,
+      source,
+      createdAt: formatNow(),
+      includedDealerOrderIds: [],
+      dealerBreakdown: [],
+      consolidatedItems: validItems,
+      totalItemsCount: validItems.length,
+      totalQty,
+      totalValueBDT,
+      status: 'Submitted to Halima',
+    };
+
+    const distObj = state.distributors.find((d) => d.distributorId === distributorId);
+    const notif: NotificationEvent = {
+      id: `not-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: 'Just now',
+      channel: 'App',
+      audience: 'Management',
+      title: `${source} Placed · ${poNumber}`,
+      message: `${distObj?.businessName || distributorId} placed ${totalQty} pcs (৳${totalValueBDT.toLocaleString('en-IN')}).`,
+      read: false,
+    };
+
+    setState((s) => ({
+      ...s,
+      distributorPOs: [newPO, ...s.distributorPOs],
+      notifications: [notif, ...s.notifications],
+    }));
+
+    return newPO;
+  };
+
+  const submitRetailerOrderToDistributor: EcosystemContextValue['submitRetailerOrderToDistributor'] = (
+    retailerIdOrRef,
+    items
+  ) => {
+    const validItems = items.filter((i) => i.qty > 0);
+    if (validItems.length === 0) return null;
+
+    const retailer = state.retailers.find(
+      (r) => r.retailerId === retailerIdOrRef || r.referenceNumber === retailerIdOrRef
+    );
+    if (!retailer || !retailer.assignedDistributorId) return null;
+
+    const digits = retailer.mobile.replace(/\D/g, '');
+    const lastTwo = digits.slice(-2) || '00';
+    const prefix = digits.startsWith('880') ? digits.slice(3, 5) : digits.slice(1, 3) || '17';
+    const maskedContact = `+880 ${prefix}XX-XXXX${lastTwo}`;
+
+    const totalQty = validItems.reduce((sum, i) => sum + i.qty, 0);
+    const totalValueBDT = validItems.reduce((sum, i) => sum + i.qty * i.unitPriceBDT, 0);
+    const existingNums = new Set(state.dealerOrders.map((o) => o.orderNumber));
+    const orderNumber = safeUniqueNumber(existingNums, 'DORD-261218-', 10, 89);
+
+    const newOrder: DealerOrder = {
+      id: `dord-${Date.now()}`,
+      orderNumber,
+      distributorId: retailer.assignedDistributorId,
+      retailerId: retailer.retailerId || retailer.referenceNumber,
+      retailerName: retailer.shopName,
+      maskedContact,
+      territoryLabel: retailer.territoryLabel,
+      orderDate: formatNow().split(' ')[0],
+      frequencyBucket: 'Daily',
+      items: validItems,
+      totalQty,
+      totalValueBDT,
+      status: 'pending_review',
+    };
+
+    const notif: NotificationEvent = {
+      id: `not-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: 'Just now',
+      channel: 'App',
+      audience: 'Distributor',
+      title: `New Dealer Order · ${orderNumber}`,
+      message: `${retailer.shopName} submitted ${totalQty} pcs (৳${totalValueBDT.toLocaleString('en-IN')}) for distributor review.`,
+      read: false,
+    };
+
+    setState((s) => ({
+      ...s,
+      dealerOrders: [newOrder, ...s.dealerOrders],
+      notifications: [notif, ...s.notifications],
+    }));
+
+    return newOrder;
+  };
+
+  const updateCompanyOrderStatus: EcosystemContextValue['updateCompanyOrderStatus'] = (
+    poId,
+    status
+  ) => {
+    setState((s) => ({
+      ...s,
+      distributorPOs: s.distributorPOs.map((po) =>
+        po.id === poId || po.poNumber === poId ? { ...po, status } : po
+      ),
+    }));
+  };
+
   const markNotificationsRead = () => {
     setState((s) => ({
       ...s,
@@ -705,6 +941,10 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
         updateFanPreferences,
         sendSimulatedWhatsApp,
         addMarketVisit,
+        mergeAndSendDealerOrders,
+        placeDistributorDirectOrder,
+        submitRetailerOrderToDistributor,
+        updateCompanyOrderStatus,
         markNotificationsRead,
         resetDemoData,
       }}
