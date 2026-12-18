@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   Camera,
   CheckCircle2,
-  ClipboardCheck,
   MapPin,
   Plus,
   Store,
@@ -17,6 +16,7 @@ export function SalesRepModule() {
   const {
     salesReps,
     activeRepId,
+    setActiveRepId,
     distributors,
     retailers,
     visits,
@@ -26,7 +26,6 @@ export function SalesRepModule() {
     navigate,
   } = useEcosystem();
 
-  const [selectedRepId, setSelectedRepId] = useState(activeRepId);
   const [tab, setTab] = useState<'today' | 'verifications' | 'visits' | 'onboard'>('today');
   const [visitModalOpen, setVisitModalOpen] = useState(false);
 
@@ -37,6 +36,7 @@ export function SalesRepModule() {
   const [visitUpazila, setVisitUpazila] = useState('Mirpur');
   const [visitRemarks, setVisitRemarks] = useState('');
   const [followUpDate, setFollowUpDate] = useState('2026-12-24');
+  const [visitError, setVisitError] = useState('');
   const [visitOutcome, setVisitOutcome] = useState<
     'Verified' | 'Follow-up Scheduled' | 'Distributor Mapped' | 'Lead Captured'
   >('Verified');
@@ -53,28 +53,45 @@ export function SalesRepModule() {
   );
   const [feedback, setFeedback] = useState('');
 
-  const rep = salesReps.find((r) => r.id === selectedRepId) || salesReps[0];
+  const rep = salesReps.find((r) => r.id === activeRepId) || salesReps[0];
   const approvedDistributors = distributors.filter((d) => d.stage === 'approved');
-  const pendingRetailers = retailers.filter((r) => r.status !== 'approved');
+  const pendingRetailers = retailers.filter(
+    (r) => r.status === 'submitted' || r.status === 'under_verification'
+  );
   const pendingDistributors = distributors.filter(
     (d) => d.stage === 'field_visit' || d.stage === 'under_verification'
   );
   const repVisits = visits.filter((v) => v.repId === rep.id);
 
+  useEffect(() => {
+    const divObj = BANGLADESH_DIVISIONS.find((d) => d.name === rep.division);
+    if (divObj) {
+      setVisitDistrict(divObj.districts[0].name);
+      setVisitUpazila(divObj.districts[0].upazilas[0]);
+      setRetDivision(divObj.name);
+      const matchingDist = approvedDistributors.find((d) => d.division === divObj.name);
+      if (matchingDist?.distributorId) setRetDistId(matchingDist.distributorId);
+    }
+  }, [rep.id]);
+
   const handleLogVisit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!outletName.trim()) return;
+    if (!outletName.trim()) {
+      setVisitError('Please enter the outlet or distributor name.');
+      return;
+    }
+    setVisitError('');
     addMarketVisit({
       repId: rep.id,
-      outletName,
+      outletName: outletName.trim(),
       outletType,
       division: rep.division,
       district: visitDistrict,
       upazila: visitUpazila,
       gpsPinned: true,
       photoCaptured: true,
-      remarks: visitRemarks || 'On-site field verification completed.',
-      followUpDate,
+      remarks: visitRemarks.trim() || 'On-site field verification completed.',
+      followUpDate: followUpDate || undefined,
       outcome: visitOutcome,
     });
     setOutletName('');
@@ -85,8 +102,8 @@ export function SalesRepModule() {
 
   const handleAssistedRetailer = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!retShopName.trim() || !retOwner.trim() || !retConsent) {
-      setFeedback('Enter shop name, owner name, and confirm retailer consent.');
+    if (!retShopName.trim() || !retOwner.trim() || retMobile.replace(/\D/g, '').length < 10 || !retConsent) {
+      setFeedback('Enter shop name, owner name, valid mobile (+880), and confirm retailer consent.');
       return;
     }
     const divObj =
@@ -148,8 +165,8 @@ export function SalesRepModule() {
 
         <div className="flex flex-wrap items-center gap-2">
           <select
-            value={selectedRepId}
-            onChange={(e) => setSelectedRepId(e.target.value)}
+            value={rep.id}
+            onChange={(e) => setActiveRepId(e.target.value)}
             aria-label="Select sales representative"
             className="min-h-[40px] px-3 rounded-xl bg-white/10 border border-white/20 text-xs text-white"
           >
@@ -190,12 +207,12 @@ export function SalesRepModule() {
             {rep.onboardedThisMonth} / {rep.monthlyTargetRetailers}
           </p>
         </div>
-        <div className="p-4 rounded-xl bg-white border border-[#E4E7EC]">
-          <p className="text-xs text-[#667085]">Territory Hit Rate</p>
-          <p className="font-display text-2xl font-bold text-[#15803D] tabular-nums mt-1">
-            {Math.round((rep.onboardedThisMonth / rep.monthlyTargetRetailers) * 100)}%
-          </p>
-        </div>
+          <div className="p-4 rounded-xl bg-white border border-[#E4E7EC]">
+            <p className="text-xs text-[#667085]">Territory Hit Rate</p>
+            <p className="font-display text-2xl font-bold text-[#15803D] tabular-nums mt-1">
+              {Math.round((rep.onboardedThisMonth / (rep.monthlyTargetRetailers || 1)) * 100)}%
+            </p>
+          </div>
       </div>
 
       {/* Segmented Tabs */}
@@ -337,9 +354,15 @@ export function SalesRepModule() {
                           ret.id,
                           'approved',
                           dist,
-                          `Field verified by ${rep.name} & mapped to ${dist}`
+                          dist
+                            ? `Field verified by ${rep.name} & mapped to ${dist}`
+                            : `Field verified by ${rep.name} (pending distributor hub assignment)`
                         );
-                        setFeedback(`${ret.shopName} verified and mapped to ${dist}!`);
+                        setFeedback(
+                          dist
+                            ? `${ret.shopName} verified and mapped to ${dist}!`
+                            : `${ret.shopName} verified!`
+                        );
                       }}
                       className="min-h-[40px] px-3.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold inline-flex items-center gap-1.5"
                     >
@@ -392,7 +415,12 @@ export function SalesRepModule() {
             />
             <select
               value={retDivision}
-              onChange={(e) => setRetDivision(e.target.value)}
+              onChange={(e) => {
+                const nextDiv = e.target.value;
+                setRetDivision(nextDiv);
+                const matchDist = approvedDistributors.find((d) => d.division === nextDiv);
+                if (matchDist?.distributorId) setRetDistId(matchDist.distributorId);
+              }}
               className="min-h-[44px] px-3 rounded-xl border border-[#D0D5DD] bg-white text-sm"
             >
               {BANGLADESH_DIVISIONS.map((d) => (
@@ -456,21 +484,27 @@ export function SalesRepModule() {
             </button>
           </div>
           <div className="divide-y divide-[#F2F4F7]">
-            {(repVisits.length > 0 ? repVisits : visits).map((v) => (
-              <div key={v.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <p className="text-sm font-bold text-[#111315]">
-                    {v.outletName} · <span className="font-normal text-[#475467]">{v.outletType}</span>
-                  </p>
-                  <p className="text-xs text-[#475467] mt-0.5">{v.remarks}</p>
-                  <p className="text-[11px] font-mono text-[#667085] mt-1">
-                    {v.upazila}, {v.district} · {v.visitTime}
-                    {v.followUpDate ? ` · Follow-up: ${v.followUpDate}` : ''}
-                  </p>
-                </div>
-                <StatusBadge status="approved" label={v.outcome} />
+            {repVisits.length === 0 ? (
+              <div className="p-6 text-center text-xs text-[#667085]">
+                No market visits logged yet for {rep.name}. Tap &ldquo;+ Log Visit&rdquo; to record a visit.
               </div>
-            ))}
+            ) : (
+              repVisits.map((v) => (
+                <div key={v.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-bold text-[#111315]">
+                      {v.outletName} · <span className="font-normal text-[#475467]">{v.outletType}</span>
+                    </p>
+                    <p className="text-xs text-[#475467] mt-0.5">{v.remarks}</p>
+                    <p className="text-[11px] font-mono text-[#667085] mt-1">
+                      {v.upazila}, {v.district} · {v.visitTime}
+                      {v.followUpDate ? ` · Follow-up: ${v.followUpDate}` : ''}
+                    </p>
+                  </div>
+                  <StatusBadge status="approved" label={v.outcome} />
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}
@@ -533,6 +567,20 @@ export function SalesRepModule() {
             placeholder="Visit remarks & next steps..."
             className="w-full p-3 rounded-xl border border-[#D0D5DD] text-sm"
           />
+          <div>
+            <label className="block text-xs font-medium text-[#344054] mb-1">
+              Follow-Up Date
+            </label>
+            <input
+              type="date"
+              value={followUpDate}
+              onChange={(e) => setFollowUpDate(e.target.value)}
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#D0D5DD] text-sm"
+            />
+          </div>
+          {visitError && (
+            <p className="text-xs text-[#B91C1C] font-medium">{visitError}</p>
+          )}
           <div className="flex items-center justify-between gap-2 text-xs text-[#475467]">
             <span className="inline-flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-[#D71920]" /> GPS auto-pinned

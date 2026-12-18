@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -8,6 +8,7 @@ import {
   Search,
   Sparkles,
   UserCheck,
+  X,
   XCircle,
 } from 'lucide-react';
 import { useEcosystem } from '../../context/EcosystemContext';
@@ -44,12 +45,16 @@ export function DistributorTracking() {
   );
   const [query, setQuery] = useState('');
 
-  const activeApp =
-    distributors.find(
-      (d) =>
-        d.referenceNumber.toLowerCase() === (query.trim() || selectedRef).toLowerCase() ||
-        (d.distributorId && d.distributorId.toLowerCase() === query.trim().toLowerCase())
-    ) || distributors[0];
+  const trimmedQuery = query.trim().toLowerCase();
+  const activeApp = trimmedQuery
+    ? distributors.find(
+        (d) =>
+          d.referenceNumber.toLowerCase().includes(trimmedQuery) ||
+          (d.distributorId && d.distributorId.toLowerCase().includes(trimmedQuery)) ||
+          d.businessName.toLowerCase().includes(trimmedQuery) ||
+          d.mobile.replace(/\D/g, '').includes(trimmedQuery.replace(/\D/g, '') || '___')
+      ) || null
+    : distributors.find((d) => d.referenceNumber === selectedRef) || distributors[0] || null;
 
   const assignedRep =
     salesReps.find((r) => r.id === activeApp?.assignedRepId) || salesReps[0];
@@ -79,12 +84,14 @@ export function DistributorTracking() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `${activeApp.referenceNumber}_summary.txt`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const simulateNextStage = () => {
-    if (!activeApp) return;
+    if (!activeApp || activeApp.stage === 'rejected') return;
     const order: DistributorStage[] = [
       'submitted',
       'under_verification',
@@ -92,19 +99,22 @@ export function DistributorTracking() {
       'management_approval',
       'approved',
     ];
-    const idx = order.indexOf(activeApp.stage);
-    const next = idx >= 0 && idx < order.length - 1 ? order[idx + 1] : 'approved';
+    const next: DistributorStage =
+      activeApp.stage === 'changes_requested'
+        ? 'under_verification'
+        : (() => {
+            const idx = order.indexOf(activeApp.stage);
+            return idx >= 0 && idx < order.length - 1 ? order[idx + 1] : 'approved';
+          })();
     updateDistributorStage(
       activeApp.id,
       next,
       next === 'approved'
         ? 'Approved in executive walkthrough. Territory activated for retailer mapping.'
-        : `Progressed to ${next.replace('_', ' ')} during prototype walkthrough.`,
+        : `Progressed to ${next.replace(/_/g, ' ')} during prototype walkthrough.`,
       'Prototype Walkthrough'
     );
   };
-
-  if (!activeApp) return null;
 
   return (
     <div className="max-w-4xl mx-auto space-y-5">
@@ -135,12 +145,22 @@ export function DistributorTracking() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by Reference (e.g. APP-HAL-260127) or Distributor ID"
-              className="w-full min-h-[44px] pl-10 pr-3.5 rounded-xl border border-[#D0D5DD] text-sm focus:outline-none focus:border-[#D71920]"
+              placeholder="Search by Reference (e.g. APP-HAL-260127), ID, or Business Name"
+              className="w-full min-h-[44px] pl-10 pr-9 rounded-xl border border-[#D0D5DD] text-sm focus:outline-none focus:border-[#D71920]"
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#667085] hover:text-[#111315]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
           <select
-            value={activeApp.referenceNumber}
+            value={activeApp?.referenceNumber || selectedRef}
             onChange={(e) => {
               setQuery('');
               setSelectedRef(e.target.value);
@@ -157,6 +177,24 @@ export function DistributorTracking() {
         </div>
       </div>
 
+      {!activeApp ? (
+        <div className="rounded-2xl bg-white border border-[#E4E7EC] p-8 text-center space-y-3">
+          <p className="text-sm font-semibold text-[#111315]">
+            No distributor application matched &ldquo;{query}&rdquo;
+          </p>
+          <p className="text-xs text-[#475467]">
+            Verify the reference number (e.g. APP-HAL-260127) or clear the search filter to browse all applications.
+          </p>
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            className="min-h-[40px] px-4 rounded-xl bg-[#111315] text-white text-xs font-semibold"
+          >
+            Clear Search
+          </button>
+        </div>
+      ) : (
+      <>
       {/* Main Application Status Card */}
       <div className="rounded-2xl bg-white border border-[#E4E7EC] p-5 sm:p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[#E4E7EC]">
@@ -315,7 +353,7 @@ export function DistributorTracking() {
           </button>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {activeApp.stage !== 'approved' && (
+            {activeApp.stage !== 'approved' && activeApp.stage !== 'rejected' && (
               <button
                 type="button"
                 onClick={simulateNextStage}
@@ -341,6 +379,8 @@ export function DistributorTracking() {
           </div>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -87,6 +87,19 @@ export function RetailerOnboarding() {
   const [createdRecord, setCreatedRecord] = useState<RetailerApplication | null>(null);
 
   const matchingRep = salesReps.find((r) => r.division === division) || salesReps[0];
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const inner = document.querySelector('[data-scroll-container]');
+    if (inner) inner.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [step]);
+
+  useEffect(() => {
+    const byDiv = approvedDistributors.find((d) => d.division === division);
+    if (byDiv?.distributorId) {
+      setAssignedDistributorId(byDiv.distributorId);
+    }
+  }, [division]);
 
   const fillDemoRetailer = () => {
     setShopName('Desh Bangla Mobile & Power House');
@@ -262,7 +275,10 @@ export function RetailerOnboarding() {
               <input
                 type="tel"
                 value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
+                onChange={(e) => {
+                  setMobile(e.target.value);
+                  setOtpVerified(false);
+                }}
                 className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D0D5DD] text-sm font-mono focus:outline-none focus:border-[#D71920]"
               />
             </div>

@@ -1,4 +1,3 @@
-import React from 'react';
 import { EcosystemProvider, useEcosystem } from './context/EcosystemContext';
 import { AppShell } from './components/ui/AppShell';
 import { WelcomeScreen } from './components/WelcomeScreen';

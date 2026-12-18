@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Building2,
   CheckCircle2,
   FileCheck2,
-  MapPin,
   ShieldCheck,
   Truck,
 } from 'lucide-react';
@@ -80,6 +79,12 @@ export function DistributorOnboarding() {
   // Screen 6: Terms
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const inner = document.querySelector('[data-scroll-container]');
+    if (inner) inner.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [step, submittedRef]);
 
   const handleUploadDoc = (doc: UploadedDocument) => {
     setDocuments((prev) => [...prev.filter((d) => d.docType !== doc.docType), doc]);
@@ -363,7 +368,10 @@ export function DistributorOnboarding() {
               <input
                 type="tel"
                 value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
+                onChange={(e) => {
+                  setMobile(e.target.value);
+                  setOtpVerified(false);
+                }}
                 placeholder="+880 17XX-XXXXXX"
                 className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D0D5DD] text-sm font-mono focus:outline-none focus:border-[#D71920]"
               />

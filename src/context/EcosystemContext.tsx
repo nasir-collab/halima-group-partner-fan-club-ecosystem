@@ -52,6 +52,7 @@ interface EcosystemContextValue extends EcosystemState {
   setActiveDistributorId: (id: string) => void;
   setActiveRetailerId: (id: string) => void;
   setActiveFanId: (id: string) => void;
+  setActiveRepId: (id: string) => void;
   submitDistributorApplication: (
     payload: Omit<
       DistributorApplication,
@@ -144,13 +145,38 @@ function formatNow() {
   ).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
+function safeUniqueNumber(existing: Set<string>, prefix: string, min: number, span: number) {
+  for (let i = 0; i < 50; i++) {
+    const code = Math.floor(min + Math.random() * span);
+    const candidate = `${prefix}${code}`;
+    if (!existing.has(candidate)) return candidate;
+  }
+  return `${prefix}${Date.now().toString().slice(-6)}`;
+}
+
 export function EcosystemProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<EcosystemState>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        return { ...DEFAULT_STATE, ...parsed };
+        if (parsed && typeof parsed === 'object') {
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            distributors: Array.isArray(parsed.distributors) ? parsed.distributors : DEFAULT_STATE.distributors,
+            retailers: Array.isArray(parsed.retailers) ? parsed.retailers : DEFAULT_STATE.retailers,
+            fanMembers: Array.isArray(parsed.fanMembers) ? parsed.fanMembers : DEFAULT_STATE.fanMembers,
+            salesReps: Array.isArray(parsed.salesReps) ? parsed.salesReps : DEFAULT_STATE.salesReps,
+            visits: Array.isArray(parsed.visits) ? parsed.visits : DEFAULT_STATE.visits,
+            whatsappMessages: Array.isArray(parsed.whatsappMessages)
+              ? parsed.whatsappMessages
+              : DEFAULT_STATE.whatsappMessages,
+            notifications: Array.isArray(parsed.notifications)
+              ? parsed.notifications
+              : DEFAULT_STATE.notifications,
+          };
+        }
       }
     } catch {
       // ignore storage errors
@@ -170,6 +196,10 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
   const toggleLanguage = () => setState((s) => ({ ...s, language: s.language === 'en' ? 'bn' : 'en' }));
   const navigate = (route: AppRoute) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    const innerScroll = document.querySelector('[data-scroll-container]');
+    if (innerScroll) {
+      innerScroll.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     setState((s) => ({ ...s, route }));
   };
   const setRole = (role: UserRole) => setState((s) => ({ ...s, role }));
@@ -177,10 +207,11 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
   const setActiveDistributorId = (activeDistributorId: string) => setState((s) => ({ ...s, activeDistributorId }));
   const setActiveRetailerId = (activeRetailerId: string) => setState((s) => ({ ...s, activeRetailerId }));
   const setActiveFanId = (activeFanId: string) => setState((s) => ({ ...s, activeFanId }));
+  const setActiveRepId = (activeRepId: string) => setState((s) => ({ ...s, activeRepId }));
 
   const submitDistributorApplication: EcosystemContextValue['submitDistributorApplication'] = (payload) => {
-    const num = Math.floor(260200 + Math.random() * 700);
-    const referenceNumber = `APP-HAL-${num}`;
+    const existingRefs = new Set(state.distributors.map((d) => d.referenceNumber));
+    const referenceNumber = safeUniqueNumber(existingRefs, 'APP-HAL-', 260200, 700);
     const matchingRep =
       state.salesReps.find((r) => r.division === payload.division) || state.salesReps[0];
     const nowStr = formatNow();
@@ -241,19 +272,20 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
     regionalManager
   ) => {
     const nowStr = formatNow();
-    let approvedDistId: string | undefined;
-    let targetName = '';
 
     setState((s) => {
+      const existingDistIds = new Set(
+        s.distributors.map((d) => d.distributorId).filter((id): id is string => Boolean(id))
+      );
+      let matchedApp: DistributorApplication | undefined;
+
       const updated = s.distributors.map((app) => {
         if (app.id !== appId && app.referenceNumber !== appId) return app;
-        targetName = app.businessName;
         let distributorId = app.distributorId;
         if (newStage === 'approved' && !distributorId) {
-          const code = Math.floor(125 + Math.random() * 850);
-          distributorId = `HAL-DIST-0${code}`;
+          distributorId = safeUniqueNumber(existingDistIds, 'HAL-DIST-0', 125, 850);
+          existingDistIds.add(distributorId);
         }
-        approvedDistId = distributorId;
 
         const stageLabelMap: Record<DistributorStage, string> = {
           submitted: 'Application Submitted',
@@ -275,7 +307,7 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
           changes_requested: 'Upload requested clarification documents',
         };
 
-        return {
+        const updatedApp: DistributorApplication = {
           ...app,
           stage: newStage,
           distributorId,
@@ -286,7 +318,7 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
           timeline: [
             ...app.timeline,
             {
-              id: `tl-${Date.now()}-${Math.random()}`,
+              id: `tl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
               timestamp: nowStr,
               title: stageLabelMap[newStage],
               actor,
@@ -294,18 +326,22 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
             },
           ],
         };
+        matchedApp = updatedApp;
+        return updatedApp;
       });
 
+      if (!matchedApp) return s;
+
       const notif: NotificationEvent = {
-        id: `not-${Date.now()}`,
+        id: `not-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         timestamp: 'Just now',
         channel: 'WhatsApp',
         audience: 'Distributor',
         title:
           newStage === 'approved'
-            ? `Congratulations! Distributor ID ${approvedDistId}`
-            : `Application Status Updated (${newStage.replace('_', ' ')})`,
-        message: `${targetName}: ${remarks}`,
+            ? `Congratulations! Distributor ID ${matchedApp.distributorId}`
+            : `Application Status Updated (${newStage.replace(/_/g, ' ')})`,
+        message: `${matchedApp.businessName}: ${remarks}`,
         read: false,
       };
 
@@ -314,14 +350,16 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
         distributors: updated,
         notifications: [notif, ...s.notifications],
         activeDistributorId:
-          newStage === 'approved' && approvedDistId ? approvedDistId : s.activeDistributorId,
+          newStage === 'approved' && matchedApp.distributorId
+            ? matchedApp.distributorId
+            : s.activeDistributorId,
       };
     });
   };
 
   const submitRetailerApplication: EcosystemContextValue['submitRetailerApplication'] = (payload) => {
-    const num = Math.floor(2060 + Math.random() * 890);
-    const referenceNumber = `RET-HAL-${num}`;
+    const existingRefs = new Set(state.retailers.map((r) => r.referenceNumber));
+    const referenceNumber = safeUniqueNumber(existingRefs, 'RET-HAL-', 2060, 7800);
     const newRetailer: RetailerApplication = {
       ...payload,
       id: `ret-${Date.now()}`,
@@ -359,19 +397,21 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
     distributorId,
     remarks
   ) => {
-    let generatedRetId = '';
-    let shopLabel = '';
     setState((s) => {
+      const existingRetIds = new Set(
+        s.retailers.map((r) => r.retailerId).filter((id): id is string => Boolean(id))
+      );
+      let matchedRetailer: RetailerApplication | undefined;
+
       const updated = s.retailers.map((r) => {
         if (r.id !== retailerAppId && r.referenceNumber !== retailerAppId) return r;
-        shopLabel = r.shopName;
-        const retailerId =
-          newStatus === 'approved'
-            ? r.retailerId || `HAL-RET-${Math.floor(2100 + Math.random() * 7800)}`
-            : r.retailerId;
-        if (retailerId) generatedRetId = retailerId;
+        let retailerId = r.retailerId;
+        if (newStatus === 'approved' && !retailerId) {
+          retailerId = safeUniqueNumber(existingRetIds, 'HAL-RET-', 2100, 7800);
+          existingRetIds.add(retailerId);
+        }
 
-        return {
+        const nextRetailer: RetailerApplication = {
           ...r,
           status: newStatus,
           retailerId,
@@ -381,20 +421,26 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
             remarks ||
             (newStatus === 'approved'
               ? `Approved & linked to distributor ${distributorId || r.assignedDistributorId || 'Regional Hub'}.`
+              : newStatus === 'rejected'
+              ? 'Application declined during verification.'
               : r.verificationRemarks),
         };
+        matchedRetailer = nextRetailer;
+        return nextRetailer;
       });
 
+      if (!matchedRetailer) return s;
+
       const notif: NotificationEvent = {
-        id: `not-${Date.now()}`,
+        id: `not-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         timestamp: 'Just now',
         channel: 'WhatsApp',
         audience: 'Retailer',
         title:
           newStatus === 'approved'
-            ? `Retailer Approved · ${generatedRetId}`
-            : `Retailer Status: ${newStatus.replace('_', ' ')}`,
-        message: `${shopLabel} updated in Halima Partner Network.`,
+            ? `Retailer Approved · ${matchedRetailer.retailerId}`
+            : `Retailer Status: ${newStatus.replace(/_/g, ' ')}`,
+        message: `${matchedRetailer.shopName} updated in Halima Partner Network.`,
         read: false,
       };
 
@@ -403,14 +449,16 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
         retailers: updated,
         notifications: [notif, ...s.notifications],
         activeRetailerId:
-          newStatus === 'approved' && generatedRetId ? generatedRetId : s.activeRetailerId,
+          newStatus === 'approved' && matchedRetailer.retailerId
+            ? matchedRetailer.retailerId
+            : s.activeRetailerId,
       };
     });
   };
 
   const registerFanMember: EcosystemContextValue['registerFanMember'] = (payload) => {
-    const code = Math.floor(8850 + Math.random() * 1100);
-    const memberId = `HAL-FAN-${code}`;
+    const existingMemberIds = new Set(state.fanMembers.map((f) => f.memberId));
+    const memberId = safeUniqueNumber(existingMemberIds, 'HAL-FAN-', 8850, 1100);
     const today = formatNow().split(' ')[0];
     const newFan: FanClubMember = {
       ...payload,
@@ -458,7 +506,7 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
       ...s,
       fanMembers: [newFan, ...s.fanMembers],
       activeFanId: memberId,
-      whatsappMessages: [welcomeWa, ...s.whatsappMessages],
+      whatsappMessages: [...s.whatsappMessages, welcomeWa],
       notifications: [notif, ...s.notifications],
     }));
 
@@ -468,8 +516,10 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
   const awardFanPoints: EcosystemContextValue['awardFanPoints'] = (memberId, activity, points, extra) => {
     const today = formatNow().split(' ')[0];
     setState((s) => {
+      let targetOptedIn = false;
       const updated = s.fanMembers.map((m) => {
         if (m.memberId !== memberId) return m;
+        targetOptedIn = m.whatsappConsent && m.notificationsEnabled.rewards;
         const newPts = m.points + points;
         const newTier: FanClubMember['tier'] =
           newPts >= 1000 ? 'Platinum' : newPts >= 500 ? 'Gold' : 'Silver';
@@ -480,7 +530,7 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
           tier: newTier,
           pointsHistory: [
             {
-              id: `pt-${Date.now()}`,
+              id: `pt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
               date: today,
               activity,
               points,
@@ -492,7 +542,7 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
       });
 
       const waAlert: WhatsAppMessage = {
-        id: `wa-${Date.now()}`,
+        id: `wa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         direction: 'outbound',
         templateName: 'halima_reward_credit_alert',
         category: 'Reward',
@@ -504,50 +554,58 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
       return {
         ...s,
         fanMembers: updated,
-        whatsappMessages: [...s.whatsappMessages, waAlert],
+        whatsappMessages: targetOptedIn ? [...s.whatsappMessages, waAlert] : s.whatsappMessages,
       };
     });
   };
 
   const redeemFanReward: EcosystemContextValue['redeemFanReward'] = (memberId, rewardTitle, cost) => {
     const member = state.fanMembers.find((m) => m.memberId === memberId);
-    if (!member || member.points < cost) return false;
+    if (!member || cost <= 0 || member.points < cost) return false;
     const today = formatNow().split(' ')[0];
 
-    setState((s) => ({
-      ...s,
-      fanMembers: s.fanMembers.map((m) =>
-        m.memberId === memberId
-          ? {
-              ...m,
-              points: m.points - cost,
-              redeemedRewards: [rewardTitle, ...m.redeemedRewards],
-              pointsHistory: [
-                {
-                  id: `pt-${Date.now()}`,
-                  date: today,
-                  activity: `Redeemed: ${rewardTitle} (Illustrative)`,
-                  points: cost,
-                  type: 'redeemed',
-                },
-                ...m.pointsHistory,
-              ],
-            }
-          : m
-      ),
-      whatsappMessages: [
-        ...s.whatsappMessages,
-        {
-          id: `wa-${Date.now()}`,
-          direction: 'outbound',
-          templateName: 'halima_reward_redemption_v1',
-          category: 'Reward',
-          text: `Demo Reward Claimed: "${rewardTitle}" (${cost} illustrative pts). Present Membership ID ${memberId} at participating campaign counters.`,
-          timestamp: 'Just now',
-          status: 'delivered',
-        },
-      ],
-    }));
+    setState((s) => {
+      const currentMember = s.fanMembers.find((m) => m.memberId === memberId);
+      if (!currentMember || currentMember.points < cost) return s;
+
+      const sendWa = currentMember.whatsappConsent && currentMember.notificationsEnabled.rewards;
+      return {
+        ...s,
+        fanMembers: s.fanMembers.map((m) =>
+          m.memberId === memberId
+            ? {
+                ...m,
+                points: m.points - cost,
+                redeemedRewards: [rewardTitle, ...m.redeemedRewards],
+                pointsHistory: [
+                  {
+                    id: `pt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    date: today,
+                    activity: `Redeemed: ${rewardTitle} (Illustrative)`,
+                    points: cost,
+                    type: 'redeemed',
+                  },
+                  ...m.pointsHistory,
+                ],
+              }
+            : m
+        ),
+        whatsappMessages: sendWa
+          ? [
+              ...s.whatsappMessages,
+              {
+                id: `wa-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                direction: 'outbound',
+                templateName: 'halima_reward_redemption_v1',
+                category: 'Reward',
+                text: `Demo Reward Claimed: "${rewardTitle}" (${cost} illustrative pts). Present Membership ID ${memberId} at participating campaign counters.`,
+                timestamp: 'Just now',
+                status: 'delivered',
+              },
+            ]
+          : s.whatsappMessages,
+      };
+    });
 
     return true;
   };
@@ -616,7 +674,11 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
   };
 
   const resetDemoData = () => {
-    localStorage.removeItem(STORAGE_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
     setState(DEFAULT_STATE);
   };
 
@@ -632,6 +694,7 @@ export function EcosystemProvider({ children }: { children: React.ReactNode }) {
         setActiveDistributorId,
         setActiveRetailerId,
         setActiveFanId,
+        setActiveRepId,
         submitDistributorApplication,
         updateDistributorStage,
         submitRetailerApplication,

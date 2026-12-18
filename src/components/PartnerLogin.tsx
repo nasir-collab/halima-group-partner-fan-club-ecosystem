@@ -1,12 +1,77 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Building2, LogIn, MessageCircle, Shield, Store, UserCheck } from 'lucide-react';
 import { useEcosystem } from '../context/EcosystemContext';
 import { OTPVerificationCard } from './ui/SharedUI';
 
+function normalizeBdPhone(raw: string) {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('880')) return digits.slice(3);
+  if (digits.startsWith('0')) return digits.slice(1);
+  return digits;
+}
+
 export function PartnerLogin() {
-  const { setRole, navigate } = useEcosystem();
+  const {
+    distributors,
+    retailers,
+    fanMembers,
+    salesReps,
+    setActiveDistributorId,
+    setActiveRetailerId,
+    setActiveFanId,
+    setActiveRepId,
+    setRole,
+    navigate,
+  } = useEcosystem();
   const [mobile, setMobile] = useState('+880 1711-228490');
   const [otpVerified, setOtpVerified] = useState(false);
+  const [loginMessage, setLoginMessage] = useState('');
+
+  const handleVerifiedLogin = () => {
+    setLoginMessage('');
+    const target = normalizeBdPhone(mobile);
+
+    const distMatch = distributors.find((d) => normalizeBdPhone(d.mobile) === target);
+    if (distMatch) {
+      if (distMatch.stage === 'approved' && distMatch.distributorId) {
+        setActiveDistributorId(distMatch.distributorId);
+        setRole('distributor');
+        navigate('distributor_portal');
+      } else {
+        setRole('guest');
+        navigate('distributor_track');
+      }
+      return;
+    }
+
+    const retMatch = retailers.find((r) => normalizeBdPhone(r.mobile) === target);
+    if (retMatch) {
+      setActiveRetailerId(retMatch.retailerId || retMatch.referenceNumber);
+      setRole('retailer');
+      navigate('retailer_portal');
+      return;
+    }
+
+    const fanMatch = fanMembers.find((f) => normalizeBdPhone(f.mobile) === target);
+    if (fanMatch) {
+      setActiveFanId(fanMatch.memberId);
+      setRole('fan');
+      navigate('fanclub_portal');
+      return;
+    }
+
+    const repMatch = salesReps.find((s) => normalizeBdPhone(s.phone) === target);
+    if (repMatch) {
+      setActiveRepId(repMatch.id);
+      setRole('sales_rep');
+      navigate('sales_portal');
+      return;
+    }
+
+    setLoginMessage(
+      'No existing demo account matches this mobile number. Try +880 1711-228490 (Distributor), +880 1714-110922 (Retailer), or pick a role portal below.'
+    );
+  };
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
@@ -29,8 +94,12 @@ export function PartnerLogin() {
             <input
               type="tel"
               value={mobile}
-              onChange={(e) => setMobile(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D0D5DD] font-mono text-sm"
+              onChange={(e) => {
+                setMobile(e.target.value);
+                setOtpVerified(false);
+                setLoginMessage('');
+              }}
+              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D0D5DD] font-mono text-sm focus:outline-none focus:border-[#D71920]"
             />
           </div>
           <OTPVerificationCard
@@ -38,14 +107,16 @@ export function PartnerLogin() {
             verified={otpVerified}
             onVerified={() => setOtpVerified(true)}
           />
+          {loginMessage && (
+            <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs font-medium text-[#92400E]">
+              {loginMessage}
+            </div>
+          )}
           {otpVerified && (
             <button
               type="button"
-              onClick={() => {
-                setRole('distributor');
-                navigate('distributor_portal');
-              }}
-              className="w-full min-h-[48px] rounded-xl bg-[#D71920] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+              onClick={handleVerifiedLogin}
+              className="w-full min-h-[48px] rounded-xl bg-[#D71920] hover:bg-[#B01117] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
             >
               <LogIn className="w-4 h-4" />
               <span>Enter Verified Partner Dashboard</span>

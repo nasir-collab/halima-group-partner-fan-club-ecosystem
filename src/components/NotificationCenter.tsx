@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Bell, CheckCheck, MessageCircle, Smartphone } from 'lucide-react';
 import { useEcosystem } from '../context/EcosystemContext';
 

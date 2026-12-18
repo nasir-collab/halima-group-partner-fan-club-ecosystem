@@ -2,13 +2,11 @@ import React from 'react';
 import {
   Bell,
   Building2,
-  ClipboardCheck,
   Home,
   MessageCircle,
   Shield,
   Smartphone,
   Monitor,
-  Store,
   UserCheck,
   RotateCcw,
 } from 'lucide-react';
@@ -55,7 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] text-[#111315] flex flex-col">
+    <div className="min-h-screen bg-[#F7F8FA] text-[#111315] flex flex-col overflow-x-hidden">
       {/* Top Bar Contract: 3 zones separated by gap-8 */}
       <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-md border-b border-[#E4E7EC]">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8">
@@ -243,7 +241,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="h-7 bg-[#111315] flex items-center justify-center shrink-0">
               <div className="w-20 h-3.5 rounded-full bg-[#272A2E]" />
             </div>
-            <div className="flex-1 overflow-y-auto px-4 py-4 pb-20 no-scrollbar">{children}</div>
+            <div
+              data-scroll-container
+              className="flex-1 overflow-y-auto px-4 py-4 pb-20 no-scrollbar"
+            >
+              {children}
+            </div>
             <MobileBottomNav />
           </div>
         </main>

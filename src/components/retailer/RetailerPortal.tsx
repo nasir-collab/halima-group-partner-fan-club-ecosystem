@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Building2,
   HeadphonesIcon,
   Megaphone,
   MessageCircle,
-  Package,
   Phone,
   Send,
-  Tag,
   UserCheck,
 } from 'lucide-react';
 import { useEcosystem } from '../../context/EcosystemContext';
@@ -56,12 +54,13 @@ export function RetailerPortal() {
       : HALIMA_PRODUCTS.filter((p) => p.category === catFilter);
 
   const handleSendDistributorInquiry = () => {
+    if (!inquiryNote.trim()) return;
     sendSimulatedWhatsApp({
       direction: 'inbound',
       category: 'Support',
       text: `Retailer Inquiry (${current.shopName} · ${current.retailerId || current.referenceNumber}) to ${
         assignedDist?.businessName || 'Territory Hub'
-      }: ${inquiryNote}`,
+      }: ${inquiryNote.trim()}`,
     });
     setInquirySent(true);
   };
@@ -93,15 +92,27 @@ export function RetailerPortal() {
             aria-label="Switch demo retailer"
             className="min-h-[40px] px-3 rounded-xl bg-white/10 border border-white/20 text-xs text-white"
           >
-            {retailers.slice(0, 8).map((r) => (
+            {retailers.map((r) => (
               <option key={r.id} value={r.retailerId || r.referenceNumber} className="text-[#111315]">
                 {r.retailerId || r.referenceNumber} · {r.shopName}
               </option>
             ))}
           </select>
           <StatusBadge
-            status={current.status === 'approved' ? 'approved' : 'pending'}
-            label={current.status === 'approved' ? 'Verified Partner' : 'Pending Verification'}
+            status={
+              current.status === 'approved'
+                ? 'approved'
+                : current.status === 'rejected'
+                ? 'rejected'
+                : 'pending'
+            }
+            label={
+              current.status === 'approved'
+                ? 'Verified Partner'
+                : current.status === 'rejected'
+                ? 'Declined'
+                : 'Pending Verification'
+            }
           />
         </div>
       </div>
@@ -293,8 +304,9 @@ export function RetailerPortal() {
               />
               <button
                 type="button"
+                disabled={!inquiryNote.trim()}
                 onClick={handleSendDistributorInquiry}
-                className="w-full min-h-[48px] rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                className="w-full min-h-[48px] rounded-xl bg-[#16A34A] hover:bg-[#15803D] disabled:bg-[#9CA3AF] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
               >
                 <Send className="w-4 h-4" />
                 <span>Send WhatsApp Message to Distributor</span>

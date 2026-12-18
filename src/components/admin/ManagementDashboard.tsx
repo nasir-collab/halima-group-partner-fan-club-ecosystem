@@ -1,13 +1,9 @@
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
-  Building2,
   CheckCircle2,
   FileText,
-  MapPin,
   Shield,
-  Store,
-  Users,
   XCircle,
 } from 'lucide-react';
 import { useEcosystem } from '../../context/EcosystemContext';
@@ -38,22 +34,32 @@ export function ManagementDashboard() {
   const [section, setSection] = useState<'applications' | 'territories' | 'analytics'>(
     'applications'
   );
+  const [showAllRetailers, setShowAllRetailers] = useState(false);
   const [inspectApp, setInspectApp] = useState<DistributorApplication | null>(null);
   const [adminRemarks, setAdminRemarks] = useState('');
   const [assignedRsm, setAssignedRsm] = useState('Nurul Amin (RSM Dhaka)');
   const [toast, setToast] = useState('');
+  const toastTimerRef = useRef<number | null>(null);
 
   const approvedDists = distributors.filter((d) => d.stage === 'approved');
   const pendingDists = distributors.filter(
     (d) => d.stage !== 'approved' && d.stage !== 'rejected'
   );
-  const approvedRetailers = retailers.filter((r) => r.status === 'approved');
-  const pendingRetailers = retailers.filter((r) => r.status !== 'approved');
+  const pendingRetailers = retailers.filter(
+    (r) => r.status === 'submitted' || r.status === 'under_verification'
+  );
   const activeTerritories = new Set(approvedDists.map((d) => d.division)).size;
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const notify = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 3500);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(''), 3500);
   };
 
   // Analytics aggregations
@@ -239,16 +245,27 @@ export function ManagementDashboard() {
 
           {/* Retailer Applications */}
           <div className="rounded-2xl bg-white border border-[#E4E7EC] overflow-hidden">
-            <div className="p-4 sm:p-5 border-b border-[#E4E7EC]">
-              <h2 className="font-display font-bold text-base text-[#111315]">
-                Retailer Applications &amp; Distributor Mapping ({retailers.length})
-              </h2>
-              <p className="text-xs text-[#475467]">
-                Approve pending retailers and assign them to an active territory distributor
-              </p>
+            <div className="p-4 sm:p-5 border-b border-[#E4E7EC] flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display font-bold text-base text-[#111315]">
+                  Retailer Applications &amp; Distributor Mapping ({retailers.length})
+                </h2>
+                <p className="text-xs text-[#475467]">
+                  Approve pending retailers and assign them to an active territory distributor
+                </p>
+              </div>
+              {retailers.length > 8 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllRetailers((prev) => !prev)}
+                  className="min-h-[36px] px-3 rounded-lg bg-[#F2F4F7] text-xs font-semibold text-[#111315] whitespace-nowrap shrink-0"
+                >
+                  {showAllRetailers ? 'Show Fewer' : `View All (${retailers.length})`}
+                </button>
+              )}
             </div>
             <div className="divide-y divide-[#F2F4F7]">
-              {retailers.slice(0, 10).map((ret) => (
+              {(showAllRetailers ? retailers : retailers.slice(0, 8)).map((ret) => (
                 <div
                   key={ret.id}
                   className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -264,30 +281,59 @@ export function ManagementDashboard() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge
-                      status={ret.status === 'approved' ? 'approved' : 'pending'}
-                      label={ret.retailerId || ret.status.replace('_', ' ')}
+                      status={
+                        ret.status === 'approved'
+                          ? 'approved'
+                          : ret.status === 'rejected'
+                          ? 'rejected'
+                          : 'pending'
+                      }
+                      label={ret.retailerId || ret.status.replace(/_/g, ' ')}
                     />
-                    {ret.status !== 'approved' && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const targetDist =
-                            ret.assignedDistributorId ||
-                            approvedDists.find((d) => d.division === ret.division)
-                              ?.distributorId ||
-                            approvedDists[0]?.distributorId;
-                          updateRetailerStatus(
-                            ret.id,
-                            'approved',
-                            targetDist,
-                            `Approved by Management & mapped to ${targetDist}`
-                          );
-                          notify(`${ret.shopName} approved and mapped to ${targetDist}!`);
-                        }}
-                        className="min-h-[38px] px-3 rounded-lg bg-[#15803D] text-white text-xs font-semibold"
-                      >
-                        Approve &amp; Map
-                      </button>
+                    {(ret.status === 'submitted' || ret.status === 'under_verification') && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const targetDist =
+                              ret.assignedDistributorId ||
+                              approvedDists.find((d) => d.division === ret.division)
+                                ?.distributorId ||
+                              approvedDists[0]?.distributorId;
+                            updateRetailerStatus(
+                              ret.id,
+                              'approved',
+                              targetDist,
+                              targetDist
+                                ? `Approved by Management & mapped to ${targetDist}`
+                                : 'Approved by Management'
+                            );
+                            notify(
+                              targetDist
+                                ? `${ret.shopName} approved and mapped to ${targetDist}!`
+                                : `${ret.shopName} approved!`
+                            );
+                          }}
+                          className="min-h-[38px] px-3 rounded-lg bg-[#15803D] text-white text-xs font-semibold"
+                        >
+                          Approve &amp; Map
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateRetailerStatus(
+                              ret.id,
+                              'rejected',
+                              undefined,
+                              'Declined during management review.'
+                            );
+                            notify(`${ret.shopName} marked rejected.`);
+                          }}
+                          className="min-h-[38px] px-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] text-xs font-semibold"
+                        >
+                          Reject
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>

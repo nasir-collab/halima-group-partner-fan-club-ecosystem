@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface HalimaLogoProps {
   compact?: boolean;
   inverted?: boolean;

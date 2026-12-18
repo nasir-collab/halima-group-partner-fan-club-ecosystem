@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  Award,
   BookOpen,
   CheckCircle2,
   Gift,
@@ -11,7 +10,6 @@ import {
   ShieldCheck,
   Sparkles,
   ThumbsUp,
-  Ticket,
 } from 'lucide-react';
 import { useEcosystem } from '../../context/EcosystemContext';
 import { COPY } from '../../data/i18n';
@@ -183,6 +181,7 @@ export function FanClubRegistration() {
             </label>
             <input
               type="date"
+              max={new Date().toISOString().split('T')[0]}
               value={dob}
               onChange={(e) => setDob(e.target.value)}
               className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D0D5DD] text-sm"
@@ -285,13 +284,38 @@ export function FanClubPortal() {
   const [feedbackDone, setFeedbackDone] = useState(false);
   const [supportInput, setSupportInput] = useState('');
   const [toast, setToast] = useState('');
+  const toastTimerRef = useRef<number | null>(null);
+  const replyTimerRef = useRef<number | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
 
   const member = fanMembers.find((m) => m.memberId === activeFanId) || fanMembers[0];
+
+  useEffect(() => {
+    setScratchRevealed(false);
+    setQuizAnswer('');
+    setFeedbackText('');
+    setFeedbackDone(false);
+  }, [member?.memberId]);
+
+  useEffect(() => {
+    if (tab === 'whatsapp' && chatScrollRef.current) {
+      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
+    }
+  }, [tab, whatsappMessages.length]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      if (replyTimerRef.current) window.clearTimeout(replyTimerRef.current);
+    };
+  }, []);
+
   if (!member) return null;
 
   const showToast = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 3500);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(''), 3500);
   };
 
   const handleScratch = () => {
@@ -338,7 +362,8 @@ export function FanClubPortal() {
       text: supportInput.trim(),
     });
     setSupportInput('');
-    setTimeout(() => {
+    if (replyTimerRef.current) window.clearTimeout(replyTimerRef.current);
+    replyTimerRef.current = window.setTimeout(() => {
       sendSimulatedWhatsApp({
         direction: 'outbound',
         templateName: 'halima_support_auto_ack',
@@ -349,6 +374,10 @@ export function FanClubPortal() {
   };
 
   const triggerSampleTemplate = (category: 'New Launch' | 'Promotion' | 'Campaign') => {
+    if (!member.whatsappConsent) {
+      showToast('Member unsubscribed (STOP active). Re-subscribe to send WhatsApp marketing templates.');
+      return;
+    }
     const templates: Record<typeof category, { name: string; text: string }> = {
       'New Launch': {
         name: 'halima_launch_brightline_led',
@@ -765,10 +794,15 @@ export function FanClubPortal() {
                   </p>
                 </div>
               </div>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-white/15">Opt-In Verified</span>
+              <span className="text-[10px] px-2 py-0.5 rounded bg-white/15">
+                {member.whatsappConsent ? 'Opt-In Verified' : 'STOP · Opted Out'}
+              </span>
             </div>
 
-            <div className="p-4 space-y-3 max-h-[420px] overflow-y-auto flex-1">
+            <div
+              ref={chatScrollRef}
+              className="p-4 space-y-3 max-h-[420px] overflow-y-auto flex-1"
+            >
               {whatsappMessages.map((msg) => (
                 <div
                   key={msg.id}

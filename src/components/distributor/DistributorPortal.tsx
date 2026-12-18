@@ -1,5 +1,4 @@
-import React from 'react';
-import { Building2, MapPin, Package, Store, Truck, Users } from 'lucide-react';
+import { Store } from 'lucide-react';
 import { useEcosystem } from '../../context/EcosystemContext';
 import { HALIMA_PRODUCTS } from '../../data/seedData';
 import { StatusBadge } from '../ui/SharedUI';
@@ -137,8 +136,14 @@ export function DistributorPortal() {
                   </div>
                 </div>
                 <StatusBadge
-                  status={ret.status === 'approved' ? 'approved' : 'pending'}
-                  label={ret.retailerId || ret.status}
+                  status={
+                    ret.status === 'approved'
+                      ? 'approved'
+                      : ret.status === 'rejected'
+                      ? 'rejected'
+                      : 'pending'
+                  }
+                  label={ret.retailerId || ret.status.replace(/_/g, ' ')}
                 />
               </div>
             ))}

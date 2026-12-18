@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -61,8 +61,15 @@ export function OTPVerificationCard({
   const [otpCode, setOtpCode] = useState('');
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    setOtpSent(false);
+    setOtpCode('');
+    setError('');
+  }, [mobile]);
+
   const handleSend = () => {
-    if (!mobile || mobile.replace(/\D/g, '').length < 10) {
+    const digits = mobile.replace(/\D/g, '');
+    if (!mobile || digits.length < 10) {
       setError('Enter a valid Bangladesh mobile number (+880 1XXXXXXXXX) first.');
       return;
     }
@@ -162,12 +169,20 @@ export function DocumentUploadCard({
   onUpload: (doc: UploadedDocument) => void;
   onRemove: (docType: UploadedDocument['docType']) => void;
 }) {
+  const [fileError, setFileError] = useState('');
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setFileError('File exceeds 5 MB limit. Please choose a smaller file.');
+      return;
+    }
+    setFileError('');
     const sizeKb = Math.max(12, Math.round(file.size / 1024));
     onUpload({
-      id: `doc-${Date.now()}-${Math.random()}`,
+      id: `doc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       docType,
       fileName: file.name,
       fileSize: sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`,
@@ -249,6 +264,7 @@ export function DocumentUploadCard({
           </button>
         </div>
       )}
+      {fileError && <p className="text-xs text-[#B91C1C] font-medium">{fileError}</p>}
     </div>
   );
 }
@@ -413,6 +429,15 @@ export function BottomSheetModal({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
@@ -420,8 +445,12 @@ export function BottomSheetModal({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
+      onClick={onClose}
     >
-      <div className="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-2xl border border-[#E4E7EC] max-h-[88vh] flex flex-col overflow-hidden shadow-xl">
+      <div
+        className="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-2xl border border-[#E4E7EC] max-h-[88vh] flex flex-col overflow-hidden shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="sm:hidden w-10 h-1.5 bg-[#D0D5DD] rounded-full mx-auto mt-3" />
         <div className="px-5 py-4 border-b border-[#E4E7EC] flex items-center justify-between gap-3">
           <h3 className="font-display font-bold text-base text-[#111315] truncate">{title}</h3>
