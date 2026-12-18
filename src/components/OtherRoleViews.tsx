@@ -89,7 +89,7 @@ export function DealerAppView({
           <div className="rounded-xl bg-white border border-[#E5E7EB] p-4 space-y-2.5 shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)]">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#87102A]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E30606]">
                   {t.dealerPortal} · {dealer.dealerCode}
                 </p>
                 <h1 className="font-display text-lg font-semibold text-[#202124] mt-0.5">
@@ -104,7 +104,7 @@ export function DealerAppView({
                   setPlacedOrderNum(null);
                 }}
                 aria-label="Switch dealer"
-                className="min-h-[36px] px-2 rounded-lg bg-[#F7E8ED] text-xs font-medium text-[#87102A] max-w-[140px]"
+                className="min-h-[36px] px-2 rounded-lg bg-[#FEECEC] text-xs font-medium text-[#E30606] max-w-[140px]"
               >
                 {dealers.map((d) => (
                   <option key={d.id} value={d.dealerCode}>
@@ -115,7 +115,7 @@ export function DealerAppView({
             </div>
 
             <div className="p-2.5 rounded-lg bg-[#F8F8F9] border border-[#E5E7EB] flex items-center gap-2 text-xs">
-              <Building2 className="w-4 h-4 text-[#87102A] shrink-0" />
+              <Building2 className="w-4 h-4 text-[#E30606] shrink-0" />
               <span className="text-[#6B7280] truncate">
                 Distributor:{' '}
                 <strong className="text-[#202124]">
@@ -141,7 +141,7 @@ export function DealerAppView({
                 <button
                   type="button"
                   onClick={() => setPlacedOrderNum(null)}
-                  className="w-full min-h-[42px] rounded-xl bg-[#87102A] text-white text-xs font-semibold"
+                  className="w-full min-h-[42px] rounded-xl bg-[#E30606] text-white text-xs font-semibold"
                 >
                   Place Another Order
                 </button>
@@ -199,7 +199,7 @@ export function DealerAppView({
                   type="button"
                   disabled={HALIMA_PRODUCTS.every((p) => (cart[p.sku] || 0) === 0)}
                   onClick={handleSubmitOrder}
-                  className="w-full min-h-[46px] rounded-xl bg-[#87102A] hover:bg-[#73091F] disabled:bg-[#9CA3AF] text-white text-xs font-semibold inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-[46px] rounded-xl bg-[#E30606] hover:bg-[#B50505] disabled:bg-[#9CA3AF] text-white text-xs font-semibold inline-flex items-center justify-center gap-2"
                 >
                   <ShoppingCart className="w-4 h-4" />
                   <span>
@@ -254,7 +254,7 @@ export function DealerAppView({
           <div className="space-y-2.5">
             {TRADE_SCHEMES.map((s) => (
               <div key={s.id} className="rounded-xl bg-white border border-[#E5E7EB] p-3.5 space-y-1">
-                <p className="text-xs font-semibold text-[#87102A]">{s.badge}</p>
+                <p className="text-xs font-semibold text-[#E30606]">{s.badge}</p>
                 <p className="text-sm font-semibold text-[#202124]">{s.title}</p>
                 <p className="text-xs font-medium text-[#15803D]">{s.benefit}</p>
                 <p className="text-xs text-[#6B7280]">{s.description}</p>
@@ -274,7 +274,7 @@ export function DealerAppView({
               </div>
               <div className="p-3.5 rounded-xl bg-white border border-[#E5E7EB]">
                 <p className="text-xs text-[#6B7280]">Purchase Value</p>
-                <p className="font-display text-xl font-bold text-[#87102A] mt-0.5">
+                <p className="font-display text-xl font-bold text-[#E30606] mt-0.5">
                   {formatBDT(totalSpentBDT)}
                 </p>
               </div>
@@ -350,7 +350,7 @@ export function DealerAppView({
               type="button"
               onClick={() => setTab(item.key)}
               className={`min-h-[48px] flex flex-col items-center justify-center gap-1 ${
-                active ? 'text-[#87102A]' : 'text-[#6B7280] hover:text-[#202124]'
+                active ? 'text-[#E30606]' : 'text-[#6B7280] hover:text-[#202124]'
               }`}
             >
               <Icon className="w-5 h-5" />
@@ -423,7 +423,7 @@ export function SalesOfficerAppView({
           <div className="rounded-xl bg-white border border-[#E5E7EB] p-4 space-y-1 shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)]">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#87102A] flex items-center gap-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E30606] flex items-center gap-1">
                   <UserCheck className="w-3.5 h-3.5" />
                   <span>{t.salesOfficer}</span>
                 </p>
@@ -436,7 +436,7 @@ export function SalesOfficerAppView({
                 value={officer.id}
                 onChange={(e) => setActiveOfficerId(e.target.value)}
                 aria-label="Switch sales officer"
-                className="min-h-[36px] px-2 rounded-lg bg-[#F7E8ED] text-xs font-medium text-[#87102A]"
+                className="min-h-[36px] px-2 rounded-lg bg-[#FEECEC] text-xs font-medium text-[#E30606]"
               >
                 {salesOfficers.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -455,7 +455,7 @@ export function SalesOfficerAppView({
               className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3"
             >
               <h2 className="font-display font-semibold text-sm text-[#202124] flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-[#87102A]" />
+                <Calendar className="w-4 h-4 text-[#E30606]" />
                 <span>{t.logDealerVisit}</span>
               </h2>
               <input
@@ -482,7 +482,7 @@ export function SalesOfficerAppView({
               {savedMsg && <p className="text-xs font-semibold text-[#15803D]">{savedMsg}</p>}
               <button
                 type="submit"
-                className="w-full min-h-[44px] rounded-xl bg-[#87102A] text-white text-xs font-semibold"
+                className="w-full min-h-[44px] rounded-xl bg-[#E30606] text-white text-xs font-semibold"
               >
                 {t.saveFieldVisit}
               </button>
@@ -540,7 +540,7 @@ export function SalesOfficerAppView({
             </div>
             <div className="p-4 rounded-xl bg-white border border-[#E5E7EB]">
               <p className="text-xs text-[#6B7280]">Territory Dealers</p>
-              <p className="font-display text-xl font-bold text-[#87102A] mt-0.5">
+              <p className="font-display text-xl font-bold text-[#E30606] mt-0.5">
                 {dealers.length}
               </p>
             </div>
@@ -592,7 +592,7 @@ export function SalesOfficerAppView({
               type="button"
               onClick={() => setTab(item.key)}
               className={`min-h-[48px] flex flex-col items-center justify-center gap-1 ${
-                active ? 'text-[#87102A]' : 'text-[#6B7280] hover:text-[#202124]'
+                active ? 'text-[#E30606]' : 'text-[#6B7280] hover:text-[#202124]'
               }`}
             >
               <Icon className="w-5 h-5" />
@@ -606,7 +606,7 @@ export function SalesOfficerAppView({
 }
 
 // ===========================================================================
-// ROLE 4: HALIMA BRANDS HQ ADMIN
+// ROLE 4: HALIMA GROUP HQ ADMIN
 // ===========================================================================
 export function CompanyAdminAppView({
   onOpenMenu,
@@ -634,7 +634,7 @@ export function CompanyAdminAppView({
       <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3 pb-24">
         {tab !== 'more' && (
           <div className="rounded-xl bg-white border border-[#E5E7EB] p-4 shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)]">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#87102A] flex items-center gap-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E30606] flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5" />
               <span>{t.hqAdminTitle}</span>
             </p>
@@ -654,7 +654,7 @@ export function CompanyAdminAppView({
               </div>
               <div className="p-2.5 rounded-lg bg-[#F8F8F9]">
                 <p className="text-[11px] text-[#6B7280]">Total POs</p>
-                <p className="font-display text-base font-bold text-[#87102A]">
+                <p className="font-display text-base font-bold text-[#E30606]">
                   {companyPOs.length}
                 </p>
               </div>
@@ -697,7 +697,7 @@ export function CompanyAdminAppView({
                       <button
                         type="button"
                         onClick={() => updateCompanyPOStatus(po.id, 'Confirmed by Plant')}
-                        className="min-h-[38px] px-3.5 rounded-xl bg-[#87102A] text-white text-xs font-semibold"
+                        className="min-h-[38px] px-3.5 rounded-xl bg-[#E30606] text-white text-xs font-semibold"
                       >
                         Confirm by Cumilla Plant
                       </button>
@@ -755,7 +755,7 @@ export function CompanyAdminAppView({
           <div className="space-y-3">
             <div className="rounded-xl bg-white border border-[#E5E7EB] p-4">
               <p className="text-xs text-[#6B7280]">Consolidated Channel Volume</p>
-              <p className="font-display text-2xl font-bold text-[#87102A] mt-0.5">
+              <p className="font-display text-2xl font-bold text-[#E30606] mt-0.5">
                 {formatBDT(totalPOValue)}
               </p>
             </div>
@@ -781,7 +781,7 @@ export function CompanyAdminAppView({
                     </div>
                     <div className="h-2 rounded-full bg-[#F3F4F6] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#87102A]"
+                        className="h-full rounded-full bg-[#E30606]"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -801,7 +801,7 @@ export function CompanyAdminAppView({
             reportsTitle={t.channelReports}
             staffTitle={t.hqRegionalTeam}
             profileDetails={{
-              heading: 'Halima Brands HQ',
+              heading: 'Halima Group HQ',
               subheading: 'Cumilla Manufacturing Plant & Dhaka Corporate Office',
               rows: [
                 {
@@ -821,7 +821,7 @@ export function CompanyAdminAppView({
 
       {/* Bottom Navigation */}
       <nav
-        aria-label="Halima Brands HQ navigation"
+        aria-label="Halima Group HQ navigation"
         className="sticky bottom-0 z-20 h-[72px] bg-white border-t border-[#E5E7EB] shadow-[0px_-3px_6px_0px_rgba(0,0,0,0.08)] grid grid-cols-4 items-center shrink-0"
       >
         {(
@@ -840,7 +840,7 @@ export function CompanyAdminAppView({
               type="button"
               onClick={() => setTab(item.key)}
               className={`min-h-[48px] flex flex-col items-center justify-center gap-1 ${
-                active ? 'text-[#87102A]' : 'text-[#6B7280] hover:text-[#202124]'
+                active ? 'text-[#E30606]' : 'text-[#6B7280] hover:text-[#202124]'
               }`}
             >
               <Icon className="w-5 h-5" />

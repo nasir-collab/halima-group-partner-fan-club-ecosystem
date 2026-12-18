@@ -122,7 +122,7 @@ export function ChannelMoreMenu({
         <button
           type="button"
           onClick={() => setPanel('menu')}
-          className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#87102A]"
+          className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#E30606]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t.backToMore}</span>
@@ -130,7 +130,7 @@ export function ChannelMoreMenu({
 
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3.5">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#87102A]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E30606]">
               {profileTitle}
             </p>
             <h2 className="font-display text-lg font-bold text-[#202124] mt-0.5">
@@ -166,7 +166,7 @@ export function ChannelMoreMenu({
         <button
           type="button"
           onClick={() => setPanel('menu')}
-          className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#87102A]"
+          className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#E30606]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t.backToMore}</span>
@@ -207,7 +207,7 @@ export function ChannelMoreMenu({
               />
               <button
                 type="submit"
-                className="min-h-[40px] px-3.5 rounded-lg bg-[#87102A] text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0"
+                className="min-h-[40px] px-3.5 rounded-lg bg-[#E30606] text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add</span>
@@ -262,30 +262,30 @@ export function ChannelMoreMenu({
         <button
           type="button"
           onClick={() => setPanel('menu')}
-          className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#87102A]"
+          className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#E30606]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t.backToMore}</span>
         </button>
 
         <div className="rounded-2xl bg-white border border-[#E5E7EB] overflow-hidden">
-          <div className="relative h-36 bg-[#F3ECEE] flex items-center justify-center overflow-hidden">
+          <div className="relative h-36 bg-[#FDF2F2] flex items-center justify-center overflow-hidden">
             <svg className="absolute inset-0 w-full h-full opacity-55" viewBox="0 0 400 150">
               <path
                 d="M0 35 H400 M0 75 H400 M0 115 H400 M80 0 V150 M160 0 V150 M240 0 V150 M320 0 V150"
-                stroke="#DFC4CC"
+                stroke="#F5C2C2"
                 strokeWidth="1"
               />
               <path
                 d="M40 120 Q 150 45 230 80 T 370 35"
-                stroke="#87102A"
+                stroke="#E30606"
                 strokeWidth="2.5"
                 strokeDasharray="5 4"
                 fill="none"
               />
             </svg>
             <div className="relative z-10 flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-[#E5E7EB] shadow-sm text-xs font-semibold text-[#202124]">
-              <MapPin className="w-4 h-4 text-[#87102A]" />
+              <MapPin className="w-4 h-4 text-[#E30606]" />
               <span>
                 Cumilla Plant → {distributors.length} Hubs → {visibleDealers.length} Dealers
               </span>
@@ -294,7 +294,7 @@ export function ChannelMoreMenu({
 
           <div className="p-4 space-y-2.5">
             <h2 className="font-display text-sm font-bold text-[#202124]">
-              Halima Brands Coverage Nodes
+              Halima Group Coverage Nodes
             </h2>
             <div className="divide-y divide-[#F3F4F6] border border-[#E5E7EB] rounded-xl overflow-hidden">
               {distributors.map((hub) => {
@@ -333,14 +333,14 @@ export function ChannelMoreMenu({
     const faqs = [
       {
         q: 'How does Dealer Order Merge work?',
-        a: 'Distributors filter incoming mapped-retailer orders by Daily/Weekly or date range, review the consolidated SKU totals, and submit one Company PO to Halima Brands.',
+        a: 'Distributors filter incoming mapped-retailer orders by Daily/Weekly or date range, review the consolidated SKU totals, and submit one Company PO to Halima Group.',
       },
       {
         q: 'Why are dealer phone numbers masked?',
         a: 'Channel OS enforces privacy governance by masking dealer contact numbers (+880 17XX-XXXX20) across order selection and merged reviews.',
       },
       {
-        q: 'Where are Halima Brands orders fulfilled from?',
+        q: 'Where are Halima Group orders fulfilled from?',
         a: 'All confirmed Distributor POs route to the Halima Group Cumilla Plant & Regional Distribution Hubs across Bangladesh.',
       },
     ];
@@ -350,7 +350,7 @@ export function ChannelMoreMenu({
         <button
           type="button"
           onClick={() => setPanel('menu')}
-          className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#87102A]"
+          className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#E30606]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t.backToMore}</span>
@@ -360,12 +360,12 @@ export function ChannelMoreMenu({
           <div>
             <h2 className="font-display text-base font-bold text-[#202124]">Help centre</h2>
             <p className="text-xs text-[#6B7280]">
-              Halima Brands Partner Care · Sun–Thu, 9:00 AM – 6:00 PM BST
+              Halima Group Partner Care · Sun–Thu, 9:00 AM – 6:00 PM BST
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#F7E8ED]/60 border border-[#EED2DC] flex items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-[#87102A] flex items-center gap-1.5">
+          <div className="p-3 rounded-xl bg-[#FEECEC]/60 border border-[#FBCACA] flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[#E30606] flex items-center gap-1.5">
               <Phone className="w-4 h-4" />
               <span>Partner Care Desk</span>
             </span>
@@ -394,7 +394,7 @@ export function ChannelMoreMenu({
         <button
           type="button"
           onClick={() => setPanel('menu')}
-          className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#87102A]"
+          className="min-h-[38px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#E30606]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t.backToMore}</span>
@@ -403,7 +403,7 @@ export function ChannelMoreMenu({
         <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3.5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#87102A]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E30606]">
                 Halima Channel Rewards
               </p>
               <h2 className="font-display text-lg font-bold text-[#202124]">
@@ -429,7 +429,7 @@ export function ChannelMoreMenu({
                   className="p-3.5 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB] space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-[#87102A]">
+                    <span className="text-[11px] font-semibold text-[#E30606]">
                       {perk.category}
                     </span>
                     <span className="font-mono text-xs font-bold text-[#202124]">
@@ -442,7 +442,7 @@ export function ChannelMoreMenu({
                     type="button"
                     disabled={claimed}
                     onClick={() => handleClaimPerk(perk.title, perk.pointsCost)}
-                    className="w-full min-h-[38px] rounded-lg bg-[#87102A] disabled:bg-[#15803D] text-white text-xs font-semibold"
+                    className="w-full min-h-[38px] rounded-lg bg-[#E30606] disabled:bg-[#15803D] text-white text-xs font-semibold"
                   >
                     {claimed ? 'Claimed in Demo' : `Redeem · ${perk.pointsCost} pts`}
                   </button>
@@ -515,7 +515,7 @@ export function ChannelMoreMenu({
       {/* Header matching uploaded screenshot */}
       <div className="flex items-center justify-between gap-2 px-0.5 pt-1 pb-1">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#FEECEC] text-[#E30606] flex items-center justify-center shrink-0">
             <MoreHorizontal className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -528,7 +528,7 @@ export function ChannelMoreMenu({
 
         {/* Multi-language dropdown: English & বাংলা (Bangladeshi) */}
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-[#E5E7EB] shrink-0">
-          <Globe className="w-3.5 h-3.5 text-[#87102A] shrink-0" />
+          <Globe className="w-3.5 h-3.5 text-[#E30606] shrink-0" />
           <select
             value={language}
             onChange={(e) => setLanguage(e.target.value as Language)}
@@ -553,17 +553,17 @@ export function ChannelMoreMenu({
               key={item.key}
               type="button"
               onClick={item.onClick}
-              className="w-full min-h-[60px] px-4 py-3.5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.04)] hover:border-[#87102A]/40 transition-colors flex items-center justify-between gap-3 text-left"
+              className="w-full min-h-[60px] px-4 py-3.5 rounded-2xl bg-white border border-[#E5E7EB] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.04)] hover:border-[#E30606]/40 transition-colors flex items-center justify-between gap-3 text-left"
             >
               <span className="flex items-center gap-3.5 min-w-0">
-                <Icon className="w-5 h-5 text-[#87102A] shrink-0" />
+                <Icon className="w-5 h-5 text-[#E30606] shrink-0" />
                 <span className="text-[15px] font-semibold text-[#202124] truncate">
                   {item.label}
                 </span>
               </span>
               <span className="flex items-center gap-2 shrink-0">
                 {item.badge && (
-                  <span className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#F7E8ED] text-[#87102A] text-[11px] font-mono font-bold flex items-center justify-center">
+                  <span className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#FEECEC] text-[#E30606] text-[11px] font-mono font-bold flex items-center justify-center">
                     {item.badge}
                   </span>
                 )}
@@ -577,15 +577,15 @@ export function ChannelMoreMenu({
         <button
           type="button"
           onClick={() => setAuthStage('role_select')}
-          className="w-full min-h-[60px] px-4 py-3 rounded-2xl bg-white border border-[#87102A]/50 hover:bg-[#F7E8ED]/30 transition-colors flex items-center justify-between gap-3 text-left"
+          className="w-full min-h-[60px] px-4 py-3 rounded-2xl bg-white border border-[#E30606]/50 hover:bg-[#FEECEC]/30 transition-colors flex items-center justify-between gap-3 text-left"
         >
           <span className="flex items-center gap-3.5">
-            <span className="w-10 h-10 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-xl bg-[#FEECEC] text-[#E30606] flex items-center justify-center shrink-0">
               <LogOut className="w-5 h-5" />
             </span>
-            <span className="text-[15px] font-semibold text-[#87102A]">{t.logout}</span>
+            <span className="text-[15px] font-semibold text-[#E30606]">{t.logout}</span>
           </span>
-          <ChevronRight className="w-4 h-4 text-[#87102A] shrink-0" />
+          <ChevronRight className="w-4 h-4 text-[#E30606] shrink-0" />
         </button>
       </div>
     </div>

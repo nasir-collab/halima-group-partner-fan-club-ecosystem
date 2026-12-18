@@ -4,10 +4,12 @@
   --font-display: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, sans-serif;
   --font-sans: "DM Sans", "Noto Sans Bengali", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --color-halima-red: #D71920;
-  --color-halima-red-dark: #B01117;
+  --color-halima-red: #E30606;
+  --color-halima-red-dark: #B50505;
+  --color-halima-red-tint: #FEECEC;
+  --color-halima-navy: #002C42;
   --color-halima-black: #111315;
-  --color-halima-canvas: #F7F8FA;
+  --color-halima-canvas: #F8F8F9;
 }
 
 @layer base {

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { ArrowLeft, Bell, Menu, X } from 'lucide-react';
+import halimaLogo from '../assets/images/halima-group-logo.png';
 
 export function ChannelBadge({
   tone,
@@ -9,7 +10,7 @@ export function ChannelBadge({
   label: string;
 }) {
   const styles = {
-    crimson: 'bg-[#F7E8ED] text-[#87102A] border-[#EED2DC]',
+    crimson: 'bg-[#FEECEC] text-[#E30606] border-[#FBCACA]',
     green: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
     amber: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
     neutral: 'bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]',
@@ -43,7 +44,7 @@ export function ChannelAppBar({
       className="sticky top-0 z-20 h-16 px-4 text-white flex items-center justify-between gap-2 shrink-0"
       style={{
         backgroundImage:
-          'linear-gradient(166deg, rgb(135, 16, 42) 0%, rgb(164, 0, 45) 41%, rgb(115, 9, 31) 71%)',
+          'linear-gradient(166deg, #B50505 0%, #E30606 45%, #8F0404 100%)',
       }}
     >
       {showBack ? (
@@ -66,13 +67,15 @@ export function ChannelAppBar({
         </button>
       )}
 
-      <div className="flex-1 text-center min-w-0">
+      <div className="flex-1 flex items-center justify-center min-w-0">
         {title ? (
           <p className="font-display font-semibold text-[15px] text-white truncate">{title}</p>
         ) : (
-          <span className="font-display font-extrabold italic text-2xl tracking-tight leading-none text-white">
-            HALIMA
-          </span>
+          <img
+            src={halimaLogo}
+            alt="Halima Group"
+            className="h-8 w-auto object-contain select-none"
+          />
         )}
       </div>
 
@@ -84,7 +87,7 @@ export function ChannelAppBar({
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-2 right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-white text-[#87102A] text-[10px] font-mono font-bold flex items-center justify-center">
+          <span className="absolute top-2 right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-white text-[#E30606] text-[10px] font-mono font-bold flex items-center justify-center">
             {unreadCount}
           </span>
         )}

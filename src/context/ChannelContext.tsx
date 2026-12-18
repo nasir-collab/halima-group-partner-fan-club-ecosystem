@@ -260,7 +260,7 @@ export function ChannelProvider({ children }: { children: React.ReactNode }) {
       id: `not-${Date.now()}`,
       timestamp: 'Just now',
       title: `Merged Order Sent · ${poNumber}`,
-      message: `${dist?.businessName || distributorId} consolidated ${selected.length} dealer order(s) (${totalQty} pcs · ৳${totalValueBDT.toLocaleString('en-IN')}) to Halima Brands.`,
+      message: `${dist?.businessName || distributorId} consolidated ${selected.length} dealer order(s) (${totalQty} pcs · ৳${totalValueBDT.toLocaleString('en-IN')}) to Halima Group.`,
       read: false,
     };
 
@@ -311,7 +311,7 @@ export function ChannelProvider({ children }: { children: React.ReactNode }) {
       id: `not-${Date.now()}`,
       timestamp: 'Just now',
       title: `${source} Placed · ${poNumber}`,
-      message: `${dist?.businessName || distributorId} submitted ${totalQty} pcs (৳${totalValueBDT.toLocaleString('en-IN')}) to Halima Brands.`,
+      message: `${dist?.businessName || distributorId} submitted ${totalQty} pcs (৳${totalValueBDT.toLocaleString('en-IN')}) to Halima Group.`,
       read: false,
     };
 
@@ -379,7 +379,7 @@ export function ChannelProvider({ children }: { children: React.ReactNode }) {
       maskedContact: maskBdPhone(payload.mobile),
       city: payload.city,
       distributorId,
-      categoryFocus: 'Halima Brands Full Lineup',
+      categoryFocus: 'Halima Group Full Lineup',
       status: 'Invited',
     };
     const notif: ChannelNotification = {

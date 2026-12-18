@@ -5,11 +5,11 @@ import {
   CheckCircle2,
   Globe,
   KeyRound,
-  Shield,
   ShieldCheck,
   Store,
   UserCheck,
 } from 'lucide-react';
+import halimaLogo from '../assets/images/halima-group-logo.png';
 import { useChannel } from '../context/ChannelContext';
 import { LANG_OPTIONS, TRANSLATIONS } from '../data/translations';
 import { ChannelRole, Language } from '../types/ecosystem';
@@ -82,7 +82,7 @@ export function SplashAndRoleScreen() {
   ).length;
 
   // =========================================================================
-  // BEAT 1: FIGMA SPLASH SCREEN (20:3) FOR HALIMA BRANDS
+  // BEAT 1: FIGMA SPLASH SCREEN (20:3) FOR HALIMA GROUP
   // =========================================================================
   if (authStage === 'splash') {
     return (
@@ -91,32 +91,27 @@ export function SplashAndRoleScreen() {
         className="relative min-h-full flex-1 text-white flex flex-col justify-between overflow-hidden cursor-pointer select-none"
         style={{
           backgroundImage:
-            'linear-gradient(166deg, rgb(135, 16, 42) 0%, rgb(164, 0, 45) 41%, rgb(115, 9, 31) 71%)',
+            'linear-gradient(166deg, #B50505 0%, #E30606 45%, #8F0404 100%)',
         }}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full border border-white/10 bg-white/[0.04]"
+          className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full border border-white/15 bg-white/[0.05]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-20 w-72 h-72 rounded-full border border-white/10 bg-white/[0.04]"
+          className="pointer-events-none absolute -bottom-24 -left-20 w-72 h-72 rounded-full border border-white/15 bg-white/[0.05]"
         />
 
         <div className="h-10" />
 
         <div className="relative z-10 px-6 flex flex-col items-center text-center">
-          <div className="w-20 h-20 rounded-2xl border border-white/25 bg-white/10 flex items-center justify-center shadow-lg">
-            <Shield className="w-9 h-9 text-white stroke-[1.75]" />
-          </div>
-
-          <div className="mt-6 space-y-1">
-            <p className="font-display text-3xl font-extrabold italic tracking-tight text-white">
-              {t.brandHalima}
-            </p>
-            <p className="text-[11px] font-semibold tracking-[0.28em] uppercase text-white/90">
-              {t.brandSub}
-            </p>
+          <div className="px-5 py-3.5 rounded-2xl border border-white/25 bg-black/15 backdrop-blur-xs flex items-center justify-center shadow-lg">
+            <img
+              src={halimaLogo}
+              alt="Halima Group"
+              className="h-14 w-auto object-contain select-none"
+            />
           </div>
 
           <div className="mt-5 px-4 py-1.5 rounded-full border border-white/25 bg-white/10 text-[11px] font-semibold tracking-[0.18em] uppercase text-white">
@@ -193,17 +188,17 @@ export function SplashAndRoleScreen() {
 
   return (
     <div className="min-h-full flex-1 bg-[#F8F8F9] flex flex-col justify-between">
-      {/* Crimson Header */}
+      {/* Halima Red Header */}
       <div
         className="px-5 pt-5 pb-7 text-white relative overflow-hidden"
         style={{
           backgroundImage:
-            'linear-gradient(166deg, rgb(135, 16, 42) 0%, rgb(164, 0, 45) 41%, rgb(115, 9, 31) 71%)',
+            'linear-gradient(166deg, #B50505 0%, #E30606 45%, #8F0404 100%)',
         }}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full border border-white/10 bg-white/[0.05]"
+          className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full border border-white/15 bg-white/[0.05]"
         />
         <div className="relative z-10 flex items-center justify-between gap-2">
           <span className="px-2.5 py-1 rounded-full border border-white/25 bg-white/10 text-[10px] font-semibold tracking-[0.16em] uppercase">
@@ -228,19 +223,13 @@ export function SplashAndRoleScreen() {
           </div>
         </div>
 
-        <div className="relative z-10 mt-5 flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl border border-white/25 bg-white/10 flex items-center justify-center shrink-0">
-            <Shield className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <p className="font-display text-2xl font-extrabold italic tracking-tight leading-none">
-              {t.brandHalima}{' '}
-              <span className="not-italic font-semibold text-sm tracking-widest uppercase opacity-90">
-                {t.brandSub}
-              </span>
-            </p>
-            <p className="text-xs text-white/85 mt-1">{t.selectRoleTitle}</p>
-          </div>
+        <div className="relative z-10 mt-4 flex flex-col gap-1.5">
+          <img
+            src={halimaLogo}
+            alt="Halima Group"
+            className="h-10 w-auto self-start object-contain select-none"
+          />
+          <p className="text-xs text-white/90">{t.selectRoleTitle}</p>
         </div>
       </div>
 
@@ -260,13 +249,13 @@ export function SplashAndRoleScreen() {
                   onClick={() => setSelectedRole(item.id)}
                   className={`w-full text-left p-3 rounded-xl border transition-all flex items-start gap-3 ${
                     active
-                      ? 'bg-[#F7E8ED]/55 border-[#87102A] shadow-xs'
+                      ? 'bg-[#FEECEC]/70 border-[#E30606] shadow-xs'
                       : 'bg-white border-[#E5E7EB] hover:bg-[#F8F8F9]'
                   }`}
                 >
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                      active ? 'bg-[#87102A] text-white' : 'bg-[#F7E8ED] text-[#87102A]'
+                      active ? 'bg-[#E30606] text-white' : 'bg-[#FEECEC] text-[#E30606]'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -277,14 +266,14 @@ export function SplashAndRoleScreen() {
                         {item.title}
                       </p>
                       {item.badge && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#F7E8ED] text-[#87102A] text-[10px] font-mono font-semibold shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-[#FEECEC] text-[#E30606] text-[10px] font-mono font-semibold shrink-0">
                           {item.badge}
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-[#6B7280] mt-0.5">{item.subtitle}</p>
                   </div>
-                  {active && <CheckCircle2 className="w-4 h-4 text-[#87102A] shrink-0 mt-1" />}
+                  {active && <CheckCircle2 className="w-4 h-4 text-[#E30606] shrink-0 mt-1" />}
                 </button>
               );
             })}
@@ -350,7 +339,7 @@ export function SplashAndRoleScreen() {
             <button
               type="button"
               onClick={() => setOtpMode((prev) => !prev)}
-              className="text-xs font-medium text-[#87102A] inline-flex items-center gap-1.5 hover:underline"
+              className="text-xs font-medium text-[#E30606] inline-flex items-center gap-1.5 hover:underline"
             >
               <KeyRound className="w-3.5 h-3.5" />
               <span>{otpMode ? t.useInstantSignIn : t.useOtpSignIn}</span>
@@ -387,7 +376,7 @@ export function SplashAndRoleScreen() {
                     setOtpError('');
                     setOtpSent(true);
                   }}
-                  className="w-full min-h-[44px] rounded-xl bg-[#87102A] text-white text-xs font-semibold"
+                  className="w-full min-h-[44px] rounded-xl bg-[#E30606] hover:bg-[#B50505] text-white text-xs font-semibold transition-colors"
                 >
                   {t.sendOtp}
                 </button>
@@ -413,7 +402,7 @@ export function SplashAndRoleScreen() {
                   <button
                     type="button"
                     onClick={handleVerifyAndEnter}
-                    className="w-full min-h-[44px] rounded-xl bg-[#87102A] text-white text-xs font-semibold"
+                    className="w-full min-h-[44px] rounded-xl bg-[#E30606] hover:bg-[#B50505] text-white text-xs font-semibold transition-colors"
                   >
                     {t.verifyAndSignIn}
                   </button>
@@ -426,7 +415,7 @@ export function SplashAndRoleScreen() {
             <button
               type="button"
               onClick={() => enterAsRole(selectedRole)}
-              className="w-full min-h-[48px] px-5 rounded-xl bg-[#87102A] hover:bg-[#73091F] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors mt-1"
+              className="w-full min-h-[48px] px-5 rounded-xl bg-[#E30606] hover:bg-[#B50505] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors mt-1"
             >
               <span>
                 {t.enterPrefix} {roleCards.find((r) => r.id === selectedRole)?.title}
@@ -441,7 +430,7 @@ export function SplashAndRoleScreen() {
           <button
             type="button"
             onClick={() => setAuthStage('splash')}
-            className="font-medium text-[#87102A] hover:underline"
+            className="font-medium text-[#E30606] hover:underline"
           >
             {t.replaySplash}
           </button>

@@ -212,7 +212,7 @@ export function DistributorApp({
     if (po) {
       setConfirmedPO(po);
       setSelectedOrderIds([]);
-      showToast(`Merged order ${po.poNumber} sent to Halima Brands!`);
+      showToast(`Merged order ${po.poNumber} sent to Halima Group!`);
     }
   };
 
@@ -299,7 +299,7 @@ export function DistributorApp({
   const dailyCount = pendingDealerOrders.filter((o) => o.frequencyBucket === 'Daily').length;
   const weeklyCount = pendingDealerOrders.filter((o) => o.frequencyBucket === 'Weekly').length;
 
-  const inviteText = `Join Halima Brands Channel OS under ${current.businessName} (${current.distributorId}). Territory: ${current.territory}.`;
+  const inviteText = `Join Halima Group Channel OS under ${current.businessName} (${current.distributorId}). Territory: ${current.territory}.`;
 
   return (
     <div className="min-h-full flex-1 bg-[#F8F8F9] flex flex-col">
@@ -347,7 +347,7 @@ export function DistributorApp({
                   value={reportingPeriod}
                   onChange={(e) => setReportingPeriod(e.target.value as ReportingPeriod)}
                   aria-label="Reporting period"
-                  className="min-h-[44px] px-3 rounded-lg bg-[#F7E8ED] text-[13px] font-medium text-[#87102A] focus:outline-none shrink-0 cursor-pointer"
+                  className="min-h-[44px] px-3 rounded-lg bg-[#FEECEC] text-[13px] font-medium text-[#E30606] focus:outline-none shrink-0 cursor-pointer"
                 >
                   <option value="This month">{t.periodThisMonth}</option>
                   <option value="Last month">{t.periodLastMonth}</option>
@@ -367,7 +367,7 @@ export function DistributorApp({
               />
               <div className="absolute inset-0 bg-gradient-to-r from-[#F1ECE5] via-[#F1ECE5]/95 via-60% to-[#F1ECE5]/15" />
               <div className="relative z-10 p-5 space-y-3">
-                <p className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#7B1430]">
+                <p className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#B50505]">
                   {t.seasonalCampaign}
                 </p>
                 <div className="max-w-[220px] space-y-1.5">
@@ -384,7 +384,7 @@ export function DistributorApp({
                   <button
                     type="button"
                     onClick={() => setView('quick_order')}
-                    className="min-h-[44px] px-4 rounded-xl bg-[#87102A] hover:bg-[#73091F] text-white text-sm font-medium transition-colors whitespace-nowrap"
+                    className="min-h-[44px] px-4 rounded-xl bg-[#E30606] hover:bg-[#B50505] text-white text-sm font-medium transition-colors whitespace-nowrap"
                   >
                     {t.exploreCollection}
                   </button>
@@ -400,9 +400,9 @@ export function DistributorApp({
               <button
                 type="button"
                 onClick={() => setView('quick_order')}
-                className="p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#87102A] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[112px]"
+                className="p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#E30606] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[112px]"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-[#FEECEC] text-[#E30606] flex items-center justify-center">
                   <Layers className="w-5 h-5" />
                 </div>
                 <span className="text-[13px] font-medium text-[#202124] leading-tight">
@@ -413,9 +413,9 @@ export function DistributorApp({
               <button
                 type="button"
                 onClick={() => setView('quick_reorder')}
-                className="p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#87102A] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[112px]"
+                className="p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#E30606] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[112px]"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-[#FEECEC] text-[#E30606] flex items-center justify-center">
                   <RotateCcw className="w-5 h-5" />
                 </div>
                 <span className="text-[13px] font-medium text-[#202124] leading-tight">
@@ -426,9 +426,9 @@ export function DistributorApp({
               <button
                 type="button"
                 onClick={() => setView('schemes')}
-                className="p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#87102A] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[112px]"
+                className="p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#E30606] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[112px]"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-[#FEECEC] text-[#E30606] flex items-center justify-center">
                   <Gift className="w-5 h-5" />
                 </div>
                 <span className="text-[13px] font-medium text-[#202124] leading-tight">
@@ -446,9 +446,9 @@ export function DistributorApp({
                 <button
                   type="button"
                   onClick={() => setView('orders')}
-                  className="p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#87102A] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[108px]"
+                  className="p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#E30606] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[108px]"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-[#FEECEC] text-[#E30606] flex items-center justify-center">
                     <ShoppingCart className="w-5 h-5" />
                   </div>
                   <span className="text-[13px] font-medium text-[#202124] leading-tight">
@@ -462,14 +462,14 @@ export function DistributorApp({
                     setConfirmedPO(null);
                     setView('dealer_orders');
                   }}
-                  className="relative p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#87102A] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[108px]"
+                  className="relative p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#E30606] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[108px]"
                 >
                   {pendingDealerOrders.length > 0 && (
-                    <span className="absolute top-1.5 right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#87102A] text-white text-[10px] font-mono font-bold flex items-center justify-center">
+                    <span className="absolute top-1.5 right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#E30606] text-white text-[10px] font-mono font-bold flex items-center justify-center">
                       {pendingDealerOrders.length}
                     </span>
                   )}
-                  <div className="w-12 h-12 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-[#FEECEC] text-[#E30606] flex items-center justify-center">
                     <Package className="w-5 h-5" />
                   </div>
                   <span className="text-[13px] font-medium text-[#202124] leading-tight">
@@ -483,9 +483,9 @@ export function DistributorApp({
                     setInviteCopied(false);
                     setInviteOpen(true);
                   }}
-                  className="p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#87102A] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[108px]"
+                  className="p-2.5 pt-2 rounded-xl bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(0,0,0,0.08)] hover:border-[#E30606] transition-colors flex flex-col items-center text-center gap-2.5 min-h-[108px]"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-[#F7E8ED] text-[#87102A] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-[#FEECEC] text-[#E30606] flex items-center justify-center">
                     <UserPlus className="w-5 h-5" />
                   </div>
                   <span className="text-[13px] font-medium text-[#202124] leading-tight">
@@ -525,7 +525,7 @@ export function DistributorApp({
                         }
                         className={`min-h-[44px] rounded-xl text-sm font-medium transition-colors ${
                           active
-                            ? 'bg-[#87102A] text-white'
+                            ? 'bg-[#E30606] text-white'
                             : 'bg-[#F8F8F9] text-[#6B7280] hover:text-[#202124]'
                         }`}
                       >
@@ -538,7 +538,7 @@ export function DistributorApp({
                   <button
                     type="button"
                     onClick={() => setFrequencyFilter('All')}
-                    className="text-xs font-medium text-[#87102A] hover:underline"
+                    className="text-xs font-medium text-[#E30606] hover:underline"
                   >
                     {t.showing} {frequencyFilter === 'Daily' ? t.daily : t.weekly} · {t.showAll} (
                     {pendingDealerOrders.length})
@@ -557,7 +557,7 @@ export function DistributorApp({
                       type="date"
                       value={draftStartDate}
                       onChange={(e) => setDraftStartDate(e.target.value)}
-                      className="w-full min-h-[44px] px-2.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-mono text-[#202124] focus:outline-none focus:border-[#87102A]"
+                      className="w-full min-h-[44px] px-2.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-mono text-[#202124] focus:outline-none focus:border-[#E30606]"
                     />
                   </div>
                   <div>
@@ -568,7 +568,7 @@ export function DistributorApp({
                       type="date"
                       value={draftEndDate}
                       onChange={(e) => setDraftEndDate(e.target.value)}
-                      className="w-full min-h-[44px] px-2.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-mono text-[#202124] focus:outline-none focus:border-[#87102A]"
+                      className="w-full min-h-[44px] px-2.5 rounded-xl bg-white border border-[#E5E7EB] text-xs font-mono text-[#202124] focus:outline-none focus:border-[#E30606]"
                     />
                   </div>
                 </div>
@@ -584,7 +584,7 @@ export function DistributorApp({
                       setAppliedStartDate(draftStartDate);
                       setAppliedEndDate(draftEndDate);
                     }}
-                    className="min-h-[46px] px-5 rounded-xl bg-[#87102A] hover:bg-[#73091F] text-white text-sm font-medium transition-colors"
+                    className="min-h-[46px] px-5 rounded-xl bg-[#E30606] hover:bg-[#B50505] text-white text-sm font-medium transition-colors"
                   >
                     {t.applyFilter}
                   </button>
@@ -597,7 +597,7 @@ export function DistributorApp({
                       setAppliedEndDate('');
                       setFrequencyFilter('All');
                     }}
-                    className="min-h-[46px] px-5 rounded-xl bg-white border border-[#E5E7EB] text-[#87102A] text-sm font-medium hover:bg-[#F7E8ED]/40 transition-colors"
+                    className="min-h-[46px] px-5 rounded-xl bg-white border border-[#E5E7EB] text-[#E30606] text-sm font-medium hover:bg-[#FEECEC]/40 transition-colors"
                   >
                     {t.resetDates}
                   </button>
@@ -614,7 +614,7 @@ export function DistributorApp({
                     <button
                       type="button"
                       onClick={toggleSelectAll}
-                      className="text-xs font-semibold text-[#87102A] hover:underline"
+                      className="text-xs font-semibold text-[#E30606] hover:underline"
                     >
                       {filteredDealerOrders.every((o) => selectedOrderIds.includes(o.id))
                         ? t.deselectAll
@@ -636,7 +636,7 @@ export function DistributorApp({
                           key={ord.id}
                           className={`block p-3 rounded-xl border cursor-pointer transition-colors ${
                             checked
-                              ? 'bg-[#F7E8ED]/45 border-[#87102A]'
+                              ? 'bg-[#FEECEC]/45 border-[#E30606]'
                               : 'bg-white border-[#E5E7EB] hover:bg-[#F8F8F9]'
                           }`}
                         >
@@ -645,14 +645,14 @@ export function DistributorApp({
                               type="checkbox"
                               checked={checked}
                               onChange={() => toggleOrderSelected(ord.id)}
-                              className="mt-1 w-4 h-4 accent-[#87102A] shrink-0"
+                              className="mt-1 w-4 h-4 accent-[#E30606] shrink-0"
                             />
                             <div className="flex-1 min-w-0 space-y-0.5">
                               <div className="flex items-center justify-between gap-2">
                                 <p className="text-[13px] font-semibold text-[#202124] truncate">
                                   {ord.dealerName} – {ord.dealerCode}
                                 </p>
-                                <span className="font-mono text-xs font-bold text-[#87102A] tabular-nums shrink-0">
+                                <span className="font-mono text-xs font-bold text-[#E30606] tabular-nums shrink-0">
                                   {formatBDT(ord.totalValueBDT)}
                                 </span>
                               </div>
@@ -681,7 +681,7 @@ export function DistributorApp({
                       setConfirmedPO(null);
                       setView('order_merge');
                     }}
-                    className="w-full min-h-[46px] px-5 rounded-xl bg-[#87102A] hover:bg-[#73091F] disabled:bg-[#9CA3AF] text-white text-sm font-medium transition-colors"
+                    className="w-full min-h-[46px] px-5 rounded-xl bg-[#E30606] hover:bg-[#B50505] disabled:bg-[#9CA3AF] text-white text-sm font-medium transition-colors"
                   >
                     {t.mergeAndReview} ({selectedOrdersForMerge.length})
                   </button>
@@ -691,7 +691,7 @@ export function DistributorApp({
 
             {/* Distributor Footer (Figma 18:92) */}
             <div className="pt-4 border-t border-[#E5E7EB] text-[13px] text-[#6B7280] space-y-1.5 px-1">
-              <p>Halima Brands · Distributor App</p>
+              <p>Halima Group · Distributor App</p>
               <p>
                 {current.businessName} · {current.distributorId}
               </p>
@@ -726,7 +726,7 @@ export function DistributorApp({
                       setConfirmedPO(null);
                       setView('orders');
                     }}
-                    className="w-full min-h-[46px] rounded-xl bg-[#87102A] hover:bg-[#73091F] text-white text-xs font-semibold"
+                    className="w-full min-h-[46px] rounded-xl bg-[#E30606] hover:bg-[#B50505] text-white text-xs font-semibold"
                   >
                     {t.viewInOrderPlaced}
                   </button>
@@ -736,7 +736,7 @@ export function DistributorApp({
                       setConfirmedPO(null);
                       setView('home');
                     }}
-                    className="w-full min-h-[46px] rounded-xl border border-[#E5E7EB] bg-white text-[#87102A] text-xs font-semibold"
+                    className="w-full min-h-[46px] rounded-xl border border-[#E5E7EB] bg-white text-[#E30606] text-xs font-semibold"
                   >
                     {t.backToHome}
                   </button>
@@ -804,7 +804,7 @@ export function DistributorApp({
                         >
                           <span className="flex items-center gap-1.5 text-sm font-semibold text-[#202124] min-w-0">
                             {expanded ? (
-                              <ChevronDown className="w-4 h-4 text-[#87102A] shrink-0" />
+                              <ChevronDown className="w-4 h-4 text-[#E30606] shrink-0" />
                             ) : (
                               <ChevronRight className="w-4 h-4 text-[#202124] shrink-0" />
                             )}
@@ -840,7 +840,7 @@ export function DistributorApp({
                               <button
                                 type="button"
                                 onClick={() => toggleOrderSelected(ord.id)}
-                                className="text-[11px] font-semibold text-[#87102A] hover:underline"
+                                className="text-[11px] font-semibold text-[#E30606] hover:underline"
                               >
                                 Remove
                               </button>
@@ -858,21 +858,21 @@ export function DistributorApp({
                     type="button"
                     disabled={selectedOrdersForMerge.length === 0}
                     onClick={handleConfirmAndSend}
-                    className="min-h-[44px] px-6 rounded-xl bg-[#87102A] hover:bg-[#73091F] disabled:bg-[#9CA3AF] text-white text-[13px] font-medium transition-colors"
+                    className="min-h-[44px] px-6 rounded-xl bg-[#E30606] hover:bg-[#B50505] disabled:bg-[#9CA3AF] text-white text-[13px] font-medium transition-colors"
                   >
                     {t.confirmAndSend}
                   </button>
                   <button
                     type="button"
                     onClick={() => setView('dealer_orders')}
-                    className="min-h-[46px] px-5 rounded-xl bg-white border border-[#E5E7EB] text-[#87102A] text-sm font-medium hover:bg-[#F7E8ED]/40"
+                    className="min-h-[46px] px-5 rounded-xl bg-white border border-[#E5E7EB] text-[#E30606] text-sm font-medium hover:bg-[#FEECEC]/40"
                   >
                     {t.editOrders}
                   </button>
                   <button
                     type="button"
                     onClick={() => setView('dealer_orders')}
-                    className="min-h-[46px] px-5 rounded-xl bg-white border border-[#E5E7EB] text-[#87102A] text-sm font-medium hover:bg-[#F7E8ED]/40"
+                    className="min-h-[46px] px-5 rounded-xl bg-white border border-[#E5E7EB] text-[#E30606] text-sm font-medium hover:bg-[#FEECEC]/40"
                   >
                     {t.backToDealerOrders}
                   </button>
@@ -889,7 +889,7 @@ export function DistributorApp({
           <div className="rounded-2xl bg-white border border-[#E5E7EB] p-4 space-y-3.5">
             <div>
               <h1 className="font-display text-lg font-semibold text-[#202124]">
-                Quick Order · Halima Brands
+                Quick Order · Halima Group
               </h1>
               <p className="text-xs text-[#6B7280]">
                 Direct factory replenishment from Cumilla plant.
@@ -904,7 +904,7 @@ export function DistributorApp({
                   onClick={() => setQuickCatFilter(cat)}
                   className={`min-h-[34px] px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 ${
                     quickCatFilter === cat
-                      ? 'bg-[#87102A] text-white'
+                      ? 'bg-[#E30606] text-white'
                       : 'bg-[#F8F8F9] border border-[#E5E7EB] text-[#6B7280]'
                   }`}
                 >
@@ -986,7 +986,7 @@ export function DistributorApp({
               <button
                 type="button"
                 onClick={handlePlaceQuickOrder}
-                className="min-h-[44px] px-4 rounded-xl bg-[#87102A] hover:bg-[#73091F] text-white text-xs font-semibold shrink-0"
+                className="min-h-[44px] px-4 rounded-xl bg-[#E30606] hover:bg-[#B50505] text-white text-xs font-semibold shrink-0"
               >
                 Place Order
               </button>
@@ -1015,7 +1015,7 @@ export function DistributorApp({
                     <span className="font-mono text-xs font-bold text-[#202124]">
                       {po.poNumber}
                     </span>
-                    <span className="font-mono text-xs font-bold text-[#87102A]">
+                    <span className="font-mono text-xs font-bold text-[#E30606]">
                       {formatBDT(po.totalValueBDT)}
                     </span>
                   </div>
@@ -1025,7 +1025,7 @@ export function DistributorApp({
                   <button
                     type="button"
                     onClick={() => handleReorder(po)}
-                    className="min-h-[40px] px-4 rounded-xl bg-[#87102A] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="min-h-[40px] px-4 rounded-xl bg-[#E30606] text-white text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reorder ({po.totalQty} pcs)</span>
@@ -1046,7 +1046,7 @@ export function DistributorApp({
                 Offers &amp; Schemes
               </h1>
               <p className="text-xs text-[#6B7280]">
-                Halima Brands distributor volume incentives &amp; launch slabs.
+                Halima Group distributor volume incentives &amp; launch slabs.
               </p>
             </div>
             {TRADE_SCHEMES.map((sch) => (
@@ -1055,7 +1055,7 @@ export function DistributorApp({
                 className="p-3.5 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB] space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#87102A]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#E30606]">
                     <Tag className="w-3 h-3" />
                     {sch.badge}
                   </span>
@@ -1073,7 +1073,7 @@ export function DistributorApp({
                     }));
                     setView('quick_order');
                   }}
-                  className="min-h-[38px] px-3.5 rounded-lg bg-[#87102A] text-white text-xs font-semibold"
+                  className="min-h-[38px] px-3.5 rounded-lg bg-[#E30606] text-white text-xs font-semibold"
                 >
                   Apply to Quick Order
                 </button>
@@ -1094,7 +1094,7 @@ export function DistributorApp({
                     Orders ({distPOs.length})
                   </h1>
                   <p className="text-xs text-[#6B7280]">
-                    Merged dealer POs &amp; direct orders sent to Halima Brands
+                    Merged dealer POs &amp; direct orders sent to Halima Group
                   </p>
                 </div>
               </div>
@@ -1102,14 +1102,14 @@ export function DistributorApp({
                 <button
                   type="button"
                   onClick={() => setView('dealer_orders')}
-                  className="min-h-[42px] px-3 rounded-xl bg-[#87102A] text-white text-xs font-semibold"
+                  className="min-h-[42px] px-3 rounded-xl bg-[#E30606] text-white text-xs font-semibold"
                 >
                   Dealer Orders ({pendingDealerOrders.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setView('quick_order')}
-                  className="min-h-[42px] px-3 rounded-xl border border-[#E5E7EB] bg-white text-[#87102A] text-xs font-semibold"
+                  className="min-h-[42px] px-3 rounded-xl border border-[#E5E7EB] bg-white text-[#E30606] text-xs font-semibold"
                 >
                   + Quick Order
                 </button>
@@ -1150,7 +1150,7 @@ export function DistributorApp({
                   </div>
                   <div>
                     <p className="text-[#6B7280]">Value</p>
-                    <p className="font-bold text-[#87102A]">{formatBDT(po.totalValueBDT)}</p>
+                    <p className="font-bold text-[#E30606]">{formatBDT(po.totalValueBDT)}</p>
                   </div>
                 </div>
               </div>
@@ -1173,7 +1173,7 @@ export function DistributorApp({
               <button
                 type="button"
                 onClick={() => setInviteOpen(true)}
-                className="min-h-[38px] px-3 rounded-xl bg-[#87102A] text-white text-xs font-semibold"
+                className="min-h-[38px] px-3 rounded-xl bg-[#E30606] text-white text-xs font-semibold"
               >
                 + Invite
               </button>
@@ -1213,7 +1213,7 @@ export function DistributorApp({
               </div>
               <div className="p-3.5 rounded-xl bg-white border border-[#E5E7EB]">
                 <p className="text-xs text-[#6B7280]">Total Value</p>
-                <p className="font-display text-xl font-bold text-[#87102A] tabular-nums mt-0.5">
+                <p className="font-display text-xl font-bold text-[#E30606] tabular-nums mt-0.5">
                   {formatBDT(distPOs.reduce((s, p) => s + p.totalValueBDT, 0))}
                 </p>
               </div>
@@ -1241,7 +1241,7 @@ export function DistributorApp({
                     </div>
                     <div className="h-2 rounded-full bg-[#F3F4F6] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#87102A]"
+                        className="h-full rounded-full bg-[#E30606]"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -1322,7 +1322,7 @@ export function DistributorApp({
                 setView(item.target);
               }}
               className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors ${
-                active ? 'text-[#87102A]' : 'text-[#6B7280] hover:text-[#202124]'
+                active ? 'text-[#E30606]' : 'text-[#6B7280] hover:text-[#202124]'
               }`}
             >
               <Icon className="w-5 h-5" />
@@ -1385,7 +1385,7 @@ export function DistributorApp({
           </div>
           <button
             type="submit"
-            className="w-full min-h-[44px] rounded-xl bg-[#87102A] text-white text-xs font-semibold"
+            className="w-full min-h-[44px] rounded-xl bg-[#E30606] text-white text-xs font-semibold"
           >
             Send Dealer Invite
           </button>

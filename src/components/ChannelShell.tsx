@@ -85,7 +85,7 @@ export function ChannelShell() {
     <div className="min-h-screen bg-[#ECEEF2] flex flex-col items-center justify-start sm:justify-center sm:py-6 sm:px-4">
       {/* Subtle Desktop Context Bar above Mobile Frame */}
       <div className="hidden sm:flex w-full max-w-[420px] items-center justify-between text-[11px] text-[#6B7280] pb-2.5 px-1">
-        <span className="font-semibold text-[#202124]">Halima Brands · {t.channelOs}</span>
+        <span className="font-semibold text-[#202124]">Halima Group · {t.channelOs}</span>
         <div className="flex items-center gap-2">
           <select
             value={language}
@@ -103,7 +103,7 @@ export function ChannelShell() {
           <button
             type="button"
             onClick={() => setAuthStage('role_select')}
-            className="font-medium text-[#87102A] hover:underline"
+            className="font-medium text-[#E30606] hover:underline"
           >
             {t.switchRole}
           </button>
@@ -127,20 +127,20 @@ export function ChannelShell() {
       {/* Channel OS Menu & Role Switcher Modal */}
       <ChannelSheetModal
         open={menuOpen}
-        title={`Halima Brands · ${t.channelOs}`}
+        title={`Halima Group · ${t.channelOs}`}
         onClose={() => setMenuOpen(false)}
       >
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB]">
             <span className="text-xs font-semibold text-[#202124] flex items-center gap-1.5">
-              <Globe className="w-4 h-4 text-[#87102A]" />
+              <Globe className="w-4 h-4 text-[#E30606]" />
               <span>{t.languageLabel}</span>
             </span>
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value as Language)}
               aria-label={t.languageLabel}
-              className="min-h-[36px] px-2.5 rounded-lg bg-white border border-[#E5E7EB] text-xs font-semibold text-[#87102A] focus:outline-none cursor-pointer"
+              className="min-h-[36px] px-2.5 rounded-lg bg-white border border-[#E5E7EB] text-xs font-semibold text-[#E30606] focus:outline-none cursor-pointer"
             >
               {LANG_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -159,7 +159,7 @@ export function ChannelShell() {
               onClick={() => switchRole('distributor')}
               className={`w-full min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2.5 ${
                 role === 'distributor'
-                  ? 'bg-[#F7E8ED] border-[#87102A] text-[#87102A]'
+                  ? 'bg-[#FEECEC] border-[#E30606] text-[#E30606]'
                   : 'bg-white border-[#E5E7EB] text-[#202124]'
               }`}
             >
@@ -171,7 +171,7 @@ export function ChannelShell() {
               onClick={() => switchRole('dealer')}
               className={`w-full min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2.5 ${
                 role === 'dealer'
-                  ? 'bg-[#F7E8ED] border-[#87102A] text-[#87102A]'
+                  ? 'bg-[#FEECEC] border-[#E30606] text-[#E30606]'
                   : 'bg-white border-[#E5E7EB] text-[#202124]'
               }`}
             >
@@ -183,7 +183,7 @@ export function ChannelShell() {
               onClick={() => switchRole('sales_officer')}
               className={`w-full min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2.5 ${
                 role === 'sales_officer'
-                  ? 'bg-[#F7E8ED] border-[#87102A] text-[#87102A]'
+                  ? 'bg-[#FEECEC] border-[#E30606] text-[#E30606]'
                   : 'bg-white border-[#E5E7EB] text-[#202124]'
               }`}
             >
@@ -195,7 +195,7 @@ export function ChannelShell() {
               onClick={() => switchRole('company_admin')}
               className={`w-full min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2.5 ${
                 role === 'company_admin'
-                  ? 'bg-[#F7E8ED] border-[#87102A] text-[#87102A]'
+                  ? 'bg-[#FEECEC] border-[#E30606] text-[#E30606]'
                   : 'bg-white border-[#E5E7EB] text-[#202124]'
               }`}
             >
@@ -213,7 +213,7 @@ export function ChannelShell() {
               }}
               className="min-h-[42px] px-3 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB] text-xs font-semibold text-[#202124] inline-flex items-center justify-center gap-1.5"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#87102A]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#E30606]" />
               <span>{t.firstPageSplash}</span>
             </button>
             <button
@@ -222,7 +222,7 @@ export function ChannelShell() {
                 setMenuOpen(false);
                 resetDemoData();
               }}
-              className="min-h-[42px] px-3 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB] text-xs font-semibold text-[#87102A] inline-flex items-center justify-center gap-1.5"
+              className="min-h-[42px] px-3 rounded-xl bg-[#F8F8F9] border border-[#E5E7EB] text-xs font-semibold text-[#E30606] inline-flex items-center justify-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{t.resetDemo}</span>
@@ -242,7 +242,7 @@ export function ChannelShell() {
             <button
               type="button"
               onClick={markAllNotificationsRead}
-              className="text-xs font-semibold text-[#87102A] inline-flex items-center gap-1"
+              className="text-xs font-semibold text-[#E30606] inline-flex items-center gap-1"
             >
               <CheckCheck className="w-3.5 h-3.5" />
               <span>{t.markAllRead}</span>
@@ -250,7 +250,7 @@ export function ChannelShell() {
           </div>
           <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-xl overflow-hidden">
             {notifications.map((n) => (
-              <div key={n.id} className={`p-3 space-y-0.5 ${n.read ? 'bg-white' : 'bg-[#F7E8ED]/35'}`}>
+              <div key={n.id} className={`p-3 space-y-0.5 ${n.read ? 'bg-white' : 'bg-[#FEECEC]/35'}`}>
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-[#202124]">{n.title}</p>
                   <span className="text-[10px] font-mono text-[#6B7280] shrink-0">
