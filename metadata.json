@@ -1,0 +1,6 @@
+{
+  "name": "Halima Group — Partner & Fan Club Ecosystem",
+  "description": "Mobile-first distribution, retailer onboarding, field sales operations, management portal, and WhatsApp Fan Club ecosystem for Halima Group Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
