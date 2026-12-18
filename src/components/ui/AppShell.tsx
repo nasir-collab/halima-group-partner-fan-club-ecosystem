@@ -16,7 +16,7 @@ import { AppRoute, UserRole } from '../../types/ecosystem';
 import { HalimaLogo } from './HalimaLogo';
 
 const ROLE_OPTIONS: { value: UserRole; label: string; route: AppRoute }[] = [
-  { value: 'guest', label: 'Guest / Applicant', route: 'welcome' },
+  { value: 'guest', label: 'Guest / Role Selector', route: 'channel_splash' },
   { value: 'distributor', label: 'Distributor Partner', route: 'distributor_portal' },
   { value: 'retailer', label: 'Retailer Partner', route: 'retailer_portal' },
   { value: 'fan', label: 'Fan Club Member', route: 'fanclub_portal' },
@@ -231,6 +231,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span>390×844 Phone</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('channel_splash')}
+              className="h-8 px-2.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#87102A] font-semibold flex items-center gap-1 whitespace-nowrap"
+            >
+              <span>Roles</span>
+            </button>
 
             <button
               type="button"

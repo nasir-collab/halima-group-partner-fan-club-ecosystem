@@ -140,7 +140,7 @@ interface EcosystemContextValue extends EcosystemState {
   resetDemoData: () => void;
 }
 
-const STORAGE_KEY = 'halima_ecosystem_proto_v2';
+const STORAGE_KEY = 'halima_ecosystem_proto_v3';
 
 const DEFAULT_STATE: EcosystemState = {
   language: 'en',

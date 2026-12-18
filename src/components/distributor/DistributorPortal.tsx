@@ -1684,7 +1684,7 @@ export function DistributorPortal() {
               className="min-h-[44px] px-3.5 rounded-xl bg-[#F7E8ED] text-[#87102A] text-xs font-semibold flex items-center gap-2.5"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Replay 1st Page (Channel OS Splash)</span>
+              <span>Switch Role (1st Page)</span>
             </button>
             <button
               type="button"
